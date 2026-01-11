@@ -1,0 +1,146 @@
+import React, { useEffect, useState } from 'react';
+import {
+    Box,
+    Button,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
+    Chip,
+    IconButton,
+    Tooltip
+} from '@mui/material';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faEye } from '@fortawesome/free-solid-svg-icons';
+import { useNavigate } from 'react-router-dom';
+import { Import } from '../../model/ImportModel';
+import { getImports } from '../../service/importService';
+
+const ImportListPage: React.FC = () => {
+    const navigate = useNavigate();
+    const [imports, setImports] = useState<Import[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
+        setLoading(true);
+        try {
+            const data = await getImports();
+            setImports(data);
+        } catch (error) {
+            console.error("Failed to load imports", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString('vi-VN');
+    };
+
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+    };
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'Paid': return 'success';
+            case 'Unpaid': return 'error';
+            case 'Partial': return 'warning';
+            default: return 'default';
+        }
+    };
+
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case 'Paid': return 'Đã thanh toán';
+            case 'Unpaid': return 'Chưa thanh toán';
+            case 'Partial': return 'Thanh toán 1 phần';
+            default: return status;
+        }
+    };
+
+    return (
+        <Box sx={{ p: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Typography variant="h4" component="h1" fontWeight="bold" color="primary">
+                    Quản lý Nhập hàng
+                </Typography>
+                <Button
+                    variant="contained"
+                    startIcon={<FontAwesomeIcon icon={faPlus} />}
+                    onClick={() => navigate('/imports/new')}
+                    sx={{ borderRadius: 2, textTransform: 'none', fontSize: '1rem' }}
+                >
+                    Nhập hàng mới
+                </Button>
+            </Box>
+
+            <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+                <TableContainer>
+                    <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                            <TableRow>
+                                <TableCell><strong>ID</strong></TableCell>
+                                <TableCell><strong>Ngày nhập</strong></TableCell>
+                                <TableCell><strong>Nhà cung cấp</strong></TableCell>
+                                <TableCell align="right"><strong>Tổng tiền</strong></TableCell>
+                                <TableCell align="center"><strong>Trạng thái</strong></TableCell>
+                                <TableCell><strong>Ghi chú</strong></TableCell>
+                                <TableCell align="center"><strong>Hành động</strong></TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={7} align="center">Đang tải dữ liệu...</TableCell>
+                                </TableRow>
+                            ) : imports.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={7} align="center">Chưa có dữ liệu</TableCell>
+                                </TableRow>
+                            ) : imports.map((row) => (
+                                <TableRow
+                                    key={row.id}
+                                    sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f9f9f9' } }}
+                                >
+                                    <TableCell component="th" scope="row">#{row.id}</TableCell>
+                                    <TableCell>{formatDate(row.importDate)}</TableCell>
+                                    <TableCell>{row.supplierName}</TableCell>
+                                    <TableCell align="right" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+                                        {formatCurrency(row.totalAmount)}
+                                    </TableCell>
+                                    <TableCell align="center">
+                                        <Chip
+                                            label={getStatusLabel(row.paymentStatus)}
+                                            color={getStatusColor(row.paymentStatus) as any}
+                                            size="small"
+                                            variant="outlined"
+                                        />
+                                    </TableCell>
+                                    <TableCell>{row.note}</TableCell>
+                                    <TableCell align="center">
+                                        <Tooltip title="Xem chi tiết">
+                                            <IconButton color="primary" size="small">
+                                                <FontAwesomeIcon icon={faEye} />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Paper>
+        </Box>
+    );
+};
+
+export default ImportListPage;

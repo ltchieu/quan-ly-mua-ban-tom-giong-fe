@@ -118,7 +118,7 @@ const Login = () => {
 
         try {
             const loginData = await login(loginValue);
-            console.log("✅ Đăng nhập thành công - Backend response:", loginData);
+            console.log("Đăng nhập thành công - Backend response:", loginData);
 
             // Set auth state
             setAuth({
@@ -127,7 +127,7 @@ const Login = () => {
                 roles: loginData.roles, // Ensure roles is set for RequireAuth
                 userId: loginData.userId,
             });
-            console.log("✅ Auth state set:", {
+            console.log("Auth state set:", {
                 role: loginData.role,
                 roles: loginData.roles,
                 userId: loginData.userId,
@@ -135,8 +135,8 @@ const Login = () => {
                 persist: persist
             });
 
-            if (loginData.role === "TEACHER") {
-                navigate("/teacher/dashboard");
+            if (loginData.role === "Admin") {
+                navigate("/imports");
             } else {
                 navigate("/");
             }
@@ -303,7 +303,7 @@ const Login = () => {
                         }
                         label={
                             <Typography variant="body2" color="black">
-                                Tin tưởng thiết bị này (giữ đăng nhập khi reload)
+                                Tin tưởng thiết bị này
                             </Typography>
                         }
                         sx={{ mt: 2, mb: 1 }}

@@ -1,16 +1,27 @@
-import axios from '../api/axios';
+import axios, { axiosPrivate } from '../api/axios';
 import { LoginResponse, LoginRequest } from '../model/Auth';
 
-const LOGIN_URL = '/auth/login';
+export const login = async (loginData: LoginRequest): Promise<LoginResponse> => {
+    try {
+        const response = await axiosPrivate.post(
+            '/auth/login',
+            loginData
+        );
 
-export const login = async ({ identifier, password }: LoginRequest): Promise<LoginResponse> => {
-    const response = await axios.post(
-        LOGIN_URL,
-        JSON.stringify({ user: identifier, pwd: password }),
-        {
-            headers: { 'Content-Type': 'application/json' },
-            withCredentials: true
+        if (response.data && response.data.code === 1000 && response.data.data) {
+            return response.data.data;
+        } else {
+            throw new Error(
+                response.data?.message || "Đăng nhập thất bại vì gửi không đúng định dạng"
+            );
         }
-    );
-    return response.data;
+    } catch (err: any) {
+        if (err.response) {
+            console.log("Server returned:", err.response.status, err.response.data);
+        }
+        console.error("Login API error:", err.response?.data || err.message);
+        throw new Error(
+            err.response?.data?.message || "An error occurred during login."
+        );
+    }
 }

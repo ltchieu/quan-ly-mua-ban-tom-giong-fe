@@ -3,6 +3,12 @@ import { axiosPrivate } from "../api/axios";
 import { InternalAxiosRequestConfig, AxiosError, AxiosResponse } from "axios";
 import useRefreshToken from "./useRefreshToken";
 import useAuth from "./useAuth";
+import { jwtDecode } from "jwt-decode";
+
+interface DecodedToken {
+    exp: number;
+    [key: string]: any;
+}
 
 const useAxiosPrivate = () => {
     const refresh = useRefreshToken();
@@ -10,9 +16,30 @@ const useAxiosPrivate = () => {
 
     useEffect(() => {
         const requestIntercept = axiosPrivate.interceptors.request.use(
-            (config: InternalAxiosRequestConfig) => {
+            async (config: InternalAxiosRequestConfig) => {
+                let token = auth?.accessToken;
+                if (!token) return config;
+
+                try {
+                    const decoded = jwtDecode<DecodedToken>(token);
+                    const expirationTime = decoded.exp * 1000;
+                    const currentTime = new Date().getTime();
+                    // Refresh if expires in less than 5 minutes (300000ms)
+                    if (expirationTime - currentTime < 5 * 60 * 1000) {
+                        try {
+                            const newAccessToken = await refresh();
+                            token = newAccessToken;
+                        } catch (refreshError) {
+                            console.error("Proactive refresh failed", refreshError);
+                            // Optionally redirect to login or let the request fail/succeed with old token
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error checking token expiration", error);
+                }
+
                 if (!config.headers['Authorization']) {
-                    config.headers['Authorization'] = `Bearer ${auth?.accessToken}`;
+                    config.headers['Authorization'] = `Bearer ${token}`;
                 }
                 return config;
             }, (error: AxiosError) => Promise.reject(error)

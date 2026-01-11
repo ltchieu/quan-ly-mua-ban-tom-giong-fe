@@ -23,7 +23,8 @@ const PersistLogin = () => {
             }
         }
 
-        !auth?.accessToken ? verifyRefreshToken() : setIsLoading(false);
+        // Verify if we have both token and roles. If not, try to refresh to get them.
+        (!auth?.accessToken || !auth?.roles) ? verifyRefreshToken() : setIsLoading(false);
 
         return () => {
             isMounted = false;

@@ -1,13 +1,12 @@
 import { Routes, Route } from 'react-router-dom';
 import Login from '../pages/Login';
-import RequireAuth from '../component/RequireAuth';
+import ProtectedRoute from './ProtectedRoute';
 import PersistLogin from '../component/PersistLogin';
 import Layout from '../component/Layout';
+import ImportListPage from '../pages/Import/ImportListPage';
+import ImportCreatePage from '../pages/Import/ImportCreatePage';
 
-const ROLES = {
-    'Admin': "Admin",
-    'Staff': "Staff"
-}
+
 
 const AppRoutes = () => {
     return (
@@ -19,12 +18,14 @@ const AppRoutes = () => {
 
                 {/* we want to protect these routes */}
                 <Route element={<PersistLogin />}>
-                    <Route element={<RequireAuth allowedRoles={[ROLES.Staff, ROLES.Admin]} />}>
+                    <Route element={<ProtectedRoute allowedRoles={["STAFF", "ADMIN"]} />}>
                         <Route path="/" element={<h1>Home Page</h1>} />
+                        <Route path="/imports" element={<ImportListPage />} />
+                        <Route path="/imports/new" element={<ImportCreatePage />} />
                     </Route>
 
-                    <Route element={<RequireAuth allowedRoles={[ROLES.Admin]} />}>
-                        <Route path="admin" element={<h1>Admin Page</h1>} />
+                    <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                        <Route path="/admin" element={<h1>Admin Page</h1>} />
                     </Route>
                 </Route>
 
