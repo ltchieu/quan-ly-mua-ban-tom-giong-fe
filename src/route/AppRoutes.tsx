@@ -11,11 +11,11 @@ import ImportCreatePage from '../pages/Import/ImportCreatePage';
 const AppRoutes = () => {
     return (
         <Routes>
-            <Route path="/" element={<Layout />}>
-                {/* public routes */}
-                <Route path="login" element={<Login />} />
-                <Route path="unauthorized" element={<p>Unauthorized</p>} />
+            {/* public routes */}
+            <Route path="login" element={<Login />} />
+            <Route path="unauthorized" element={<p>Unauthorized</p>} />
 
+            <Route path="/" element={<Layout />}>
                 {/* we want to protect these routes */}
                 <Route element={<PersistLogin />}>
                     <Route element={<ProtectedRoute allowedRoles={["STAFF", "ADMIN"]} />}>

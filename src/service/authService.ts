@@ -25,3 +25,12 @@ export const login = async (loginData: LoginRequest): Promise<LoginResponse> => 
         );
     }
 }
+
+export const logout = async (): Promise<void> => {
+    try {
+        await axiosPrivate.post('/auth/logout');
+    } catch (err: any) {
+        console.error("Logout API error:", err.response?.data || err.message);
+        // We still want to proceed with client-side cleanup even if API fails
+    }
+}
