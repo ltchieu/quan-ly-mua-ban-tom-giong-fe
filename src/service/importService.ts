@@ -22,10 +22,6 @@ let MOCK_IMPORTS: Import[] = [
         supplierName: 'C.P. Việt Nam',
         totalAmount: 15000000,
         paymentStatus: 'Paid',
-        note: 'Nhập hàng đợt 1',
-        details: [
-            { id: 1, importId: 1, productId: 1, productName: 'Tôm Sú', quantity: 100, price: 150000 }
-        ]
     },
     {
         id: 2,
@@ -34,10 +30,6 @@ let MOCK_IMPORTS: Import[] = [
         supplierName: 'Minh Phú',
         totalAmount: 22000000,
         paymentStatus: 'Unpaid',
-        note: 'Chưa thanh toán',
-        details: [
-            { id: 2, importId: 2, productId: 2, productName: 'Tôm Thẻ', quantity: 200, price: 110000 }
-        ]
     }
 ];
 

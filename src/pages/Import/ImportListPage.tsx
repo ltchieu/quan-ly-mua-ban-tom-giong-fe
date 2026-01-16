@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import {
-    Box,
-    Button,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-    Chip,
-    IconButton,
-    Tooltip
-} from '@mui/material';
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faEye } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
@@ -93,7 +91,6 @@ const ImportListPage: React.FC = () => {
                                 <TableCell><strong>Nhà cung cấp</strong></TableCell>
                                 <TableCell align="right"><strong>Tổng tiền</strong></TableCell>
                                 <TableCell align="center"><strong>Trạng thái</strong></TableCell>
-                                <TableCell><strong>Ghi chú</strong></TableCell>
                                 <TableCell align="center"><strong>Hành động</strong></TableCell>
                             </TableRow>
                         </TableHead>
@@ -125,7 +122,6 @@ const ImportListPage: React.FC = () => {
                                             variant="outlined"
                                         />
                                     </TableCell>
-                                    <TableCell>{row.note}</TableCell>
                                     <TableCell align="center">
                                         <Tooltip title="Xem chi tiết">
                                             <IconButton color="primary" size="small">

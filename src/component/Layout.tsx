@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import useAuth from '../hook/useAuth';
-import {
-    Box,
-    Button,
-} from '@mui/material';
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import { Sidebar } from './SideBar';
 import UserMenu from './UserMenu';
 

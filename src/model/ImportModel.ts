@@ -14,18 +14,16 @@ export interface ImportDetail {
     id: number;
     quantity: number;
     productId: number;
-    productName?: string; // For display convenience
+    productName?: string;
     importId: number;
     price: number;
 }
 
 export interface Import {
     id: number;
-    importDate: string; // ISO string for DateTime
+    importDate: string;
     supplierId: number;
-    supplierName?: string; // For display convenience
+    supplierName?: string;
     totalAmount: number;
-    paymentStatus: 'Paid' | 'Unpaid' | 'Partial';
-    note: string;
-    details?: ImportDetail[];
+    paymentStatus: string;
 }

@@ -1,16 +1,13 @@
 import { NeatConfig, NeatGradient } from "@firecms/neat";
 import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-    Box,
-    Button,
-    Checkbox,
-    FormControlLabel,
-    Paper,
-    TextField,
-    Typography,
-    TypographyProps,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Paper from "@mui/material/Paper";
+import TextField from "@mui/material/TextField";
+import Typography, { TypographyProps } from "@mui/material/Typography";
 import LoadingButton from "@mui/lab/LoadingButton";
 import { useEffect, useRef, useState } from "react";
 import { LoginRequest } from "../model/Auth";
