@@ -1,76 +1,81 @@
-import { Import, ImportDetail, Product, Supplier } from '../model/ImportModel';
+import { Import, Shrimp, ImportPagination, ImportRequest, Attribute, ImportDetailResponse } from '../model/ImportModel';
+import { axiosPrivate } from '../api/axios';
+import { SupplierName } from '../model/SupplierModel';
 
-// Mock Data
-let MOCK_PRODUCTS: Product[] = [
-    { id: 1, name: 'Tôm Sú' },
-    { id: 2, name: 'Tôm Thẻ' },
-    { id: 3, name: 'Tôm Hùm' },
-    { id: 4, name: 'Tôm Càng Xanh' },
-];
-
-let MOCK_SUPPLIERS: Supplier[] = [
-    { id: 1, name: 'C.P. Việt Nam', phone: '0901234567', address: 'KCN Biên Hòa 2' },
-    { id: 2, name: 'Minh Phú', phone: '0909888777', address: 'Cà Mau' },
-    { id: 3, name: 'Việt Úc', phone: '0912341234', address: 'Bạc Liêu' },
-];
-
-let MOCK_IMPORTS: Import[] = [
-    {
-        id: 1,
-        importDate: '2023-10-25T10:00:00.000Z',
-        supplierId: 1,
-        supplierName: 'C.P. Việt Nam',
-        totalAmount: 15000000,
-        paymentStatus: 'Paid',
-    },
-    {
-        id: 2,
-        importDate: '2023-10-26T14:30:00.000Z',
-        supplierId: 2,
-        supplierName: 'Minh Phú',
-        totalAmount: 22000000,
-        paymentStatus: 'Unpaid',
+export const getImports = async (): Promise<ImportPagination> => {
+    try {
+        const response = await axiosPrivate.get('/imports');
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to fetch imports");
+    } catch (err: any) {
+        console.error("getImports error:", err);
+        throw err;
     }
-];
-
-// Service Functions
-export const getImports = async (): Promise<Import[]> => {
-    return new Promise((resolve) => {
-        setTimeout(() => resolve([...MOCK_IMPORTS]), 500);
-    });
 };
 
-export const getImportById = async (id: number): Promise<Import | undefined> => {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const imp = MOCK_IMPORTS.find(i => i.id === id);
-            resolve(imp);
-        }, 300);
-    });
+export const getImportById = async (id: number): Promise<ImportDetailResponse | undefined> => {
+    try {
+        const response = await axiosPrivate.get(`/imports/${id}`);
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to fetch import details");
+    } catch (err: any) {
+        console.error("getImportById error:", err);
+        throw err;
+    }
 };
 
-export const createImport = async (newImport: Omit<Import, 'id'>): Promise<Import> => {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const id = MOCK_IMPORTS.length > 0 ? Math.max(...MOCK_IMPORTS.map(i => i.id)) + 1 : 1;
-            const createdImport = { ...newImport, id };
-
-            // Auto fill supplier name if missing
-            if (!createdImport.supplierName) {
-                const supplier = MOCK_SUPPLIERS.find(s => s.id === createdImport.supplierId);
-                if (supplier) createdImport.supplierName = supplier.name;
-            }
-
-            MOCK_IMPORTS.unshift(createdImport);
-            resolve(createdImport);
-        }, 800);
-    });
+export const createImport = async (newImport: ImportRequest): Promise<Import> => {
+    try {
+        const response = await axiosPrivate.post('/imports', newImport);
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to create import");
+    } catch (err: any) {
+        console.error("createImport error:", err);
+        throw err;
+    }
 };
 
-export const getSuppliers = async (): Promise<Supplier[]> => {
-    return new Promise((resolve) => resolve([...MOCK_SUPPLIERS]));
+export const getSuppliersName = async (): Promise<SupplierName[]> => {
+    try {
+        const response = await axiosPrivate.get('/suppliers/names');
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to fetch supplier's name");
+    } catch (err: any) {
+        console.error("getSuppliersName error:", err);
+        throw err;
+    }
 };
 
-export const getProducts = async (): Promise<Product[]> => {
-    return new Promise((resolve) => resolve([...MOCK_PRODUCTS]));
+export const getShrimpsName = async (): Promise<Shrimp[]> => {
+    try {
+        const response = await axiosPrivate.get('/shrimps');
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to fetch Shrimp");
+    } catch (err: any) {
+        console.error("getShrimp error:", err);
+        throw err;
+    }
+};
+
+export const getAttributesName = async (): Promise<Attribute[]> => {
+    try {
+        const response = await axiosPrivate.get('/attributes');
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to fetch Attribute");
+    } catch (err: any) {
+        console.error("getAttribute error:", err);
+        throw err;
+    }
 };

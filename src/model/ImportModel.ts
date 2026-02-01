@@ -1,20 +1,19 @@
-export interface Product {
+export interface Shrimp {
     id: number;
-    name: string;
+    nameShrimp: string;
 }
 
-export interface Supplier {
+export interface Attribute {
     id: number;
-    name: string;
-    phone: string;
-    address: string;
+    nameAttribute: string;
 }
+
 
 export interface ImportDetail {
     id: number;
     quantity: number;
-    productId: number;
-    productName?: string;
+    shrimpId: number;
+    shrimpName?: string;
     importId: number;
     price: number;
 }
@@ -26,4 +25,49 @@ export interface Import {
     supplierName?: string;
     totalAmount: number;
     paymentStatus: string;
+}
+
+export interface ImportPagination {
+    currentPage: number;
+    imports: Import[];
+    totalItems: number;
+    totalPages: number;
+}
+export interface ImportDetailRequest {
+    quantity: number;
+    price: number;
+    batchId?: number;
+    batchName?: string;
+    shrimpId: number;
+    attributeId?: number;
+}
+
+export interface ImportRequest {
+    totalAmount: number;
+    paymentStatus: string;
+    note: string;
+    supplierId: number;
+    employeeId: number;
+    importDetails: ImportDetailRequest[];
+}
+
+export interface ImportItemDetail {
+    price: number;
+    quantity: number;
+    batchName?: string;
+    batchId?: number;
+    shrimpName: string;
+    shrimpId: number;
+    attributeName?: string;
+    attributeId?: number;
+}
+
+export interface ImportDetailResponse {
+    importId: number;
+    importDate: string;
+    supplierName: string;
+    supplierId: number;
+    totalAmount: number;
+    paymentStatus: string;
+    importDetails: ImportItemDetail[];
 }

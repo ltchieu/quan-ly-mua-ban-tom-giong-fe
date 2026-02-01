@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { axiosPrivate } from "../api/axios";
 import { InternalAxiosRequestConfig, AxiosError, AxiosResponse } from "axios";
 import useRefreshToken from "./useRefreshToken";
@@ -14,7 +14,7 @@ const useAxiosPrivate = () => {
     const refresh = useRefreshToken();
     const { auth } = useAuth();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const requestIntercept = axiosPrivate.interceptors.request.use(
             async (config: InternalAxiosRequestConfig) => {
                 let token = auth?.accessToken;

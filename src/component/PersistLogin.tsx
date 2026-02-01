@@ -1,12 +1,14 @@
 import { Outlet } from "react-router-dom";
 import { useState, useEffect } from "react";
 import useRefreshToken from '../hook/useRefreshToken';
+import useAxiosPrivate from '../hook/useAxiosPrivate';
 import useAuth from '../hook/useAuth';
 
 const PersistLogin = () => {
     const [isLoading, setIsLoading] = useState(true);
     const refresh = useRefreshToken();
     const { auth } = useAuth();
+    useAxiosPrivate();
 
     useEffect(() => {
         let isMounted = true;

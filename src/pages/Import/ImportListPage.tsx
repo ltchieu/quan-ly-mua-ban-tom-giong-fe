@@ -31,7 +31,12 @@ const ImportListPage: React.FC = () => {
         setLoading(true);
         try {
             const data = await getImports();
-            setImports(data);
+            if (data && Array.isArray(data.imports)) {
+                setImports(data.imports);
+            } else {
+                console.warn("Data received from API is valid pagination object:", data);
+                setImports([]);
+            }
         } catch (error) {
             console.error("Failed to load imports", error);
         } finally {
@@ -49,18 +54,16 @@ const ImportListPage: React.FC = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Paid': return 'success';
-            case 'Unpaid': return 'error';
-            case 'Partial': return 'warning';
+            case 'Đã thanh toán': return 'success';
+            case 'Chưa thanh toán': return 'error';
             default: return 'default';
         }
     };
 
     const getStatusLabel = (status: string) => {
         switch (status) {
-            case 'Paid': return 'Đã thanh toán';
-            case 'Unpaid': return 'Chưa thanh toán';
-            case 'Partial': return 'Thanh toán 1 phần';
+            case 'Đã thanh toán': return 'Đã thanh toán';
+            case 'Chưa thanh toán': return 'Chưa thanh toán';
             default: return status;
         }
     };
@@ -99,38 +102,39 @@ const ImportListPage: React.FC = () => {
                                 <TableRow>
                                     <TableCell colSpan={7} align="center">Đang tải dữ liệu...</TableCell>
                                 </TableRow>
-                            ) : imports.length === 0 ? (
+                            ) : (!imports || !Array.isArray(imports) || imports.length === 0) ? (
                                 <TableRow>
                                     <TableCell colSpan={7} align="center">Chưa có dữ liệu</TableCell>
                                 </TableRow>
-                            ) : imports.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f9f9f9' } }}
-                                >
-                                    <TableCell component="th" scope="row">#{row.id}</TableCell>
-                                    <TableCell>{formatDate(row.importDate)}</TableCell>
-                                    <TableCell>{row.supplierName}</TableCell>
-                                    <TableCell align="right" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
-                                        {formatCurrency(row.totalAmount)}
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <Chip
-                                            label={getStatusLabel(row.paymentStatus)}
-                                            color={getStatusColor(row.paymentStatus) as any}
-                                            size="small"
-                                            variant="outlined"
-                                        />
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        <Tooltip title="Xem chi tiết">
-                                            <IconButton color="primary" size="small">
-                                                <FontAwesomeIcon icon={faEye} />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                            ) : (
+                                imports.map((row) => (
+                                    <TableRow
+                                        key={row.id}
+                                        sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f9f9f9' } }}
+                                    >
+                                        <TableCell component="th" scope="row">#{row.id}</TableCell>
+                                        <TableCell>{formatDate(row.importDate)}</TableCell>
+                                        <TableCell>{row.supplierName}</TableCell>
+                                        <TableCell align="right" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+                                            {formatCurrency(row.totalAmount)}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Chip
+                                                label={getStatusLabel(row.paymentStatus)}
+                                                color={getStatusColor(row.paymentStatus) as any}
+                                                size="small"
+                                                variant="outlined"
+                                            />
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Box display="flex" justifyContent="center" gap={1}>
+                                                <IconButton color="info" size="small" onClick={() => navigate(`/imports/${row.id}`)}>
+                                                    <FontAwesomeIcon icon={faEye} />
+                                                </IconButton>
+                                            </Box>
+                                        </TableCell>
+                                    </TableRow>
+                                )))}
                         </TableBody>
                     </Table>
                 </TableContainer>

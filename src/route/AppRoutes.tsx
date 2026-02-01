@@ -5,6 +5,7 @@ import PersistLogin from '../component/PersistLogin';
 import Layout from '../component/Layout';
 import ImportListPage from '../pages/Import/ImportListPage';
 import ImportCreatePage from '../pages/Import/ImportCreatePage';
+import ImportDetailPage from '../pages/Import/ImportDetailPage';
 
 
 
@@ -22,6 +23,7 @@ const AppRoutes = () => {
                         <Route path="/" element={<h1>Home Page</h1>} />
                         <Route path="/imports" element={<ImportListPage />} />
                         <Route path="/imports/new" element={<ImportCreatePage />} />
+                        <Route path="/imports/:id" element={<ImportDetailPage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

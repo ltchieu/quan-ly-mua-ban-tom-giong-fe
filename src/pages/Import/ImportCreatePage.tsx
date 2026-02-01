@@ -17,33 +17,39 @@ import Divider from "@mui/material/Divider";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlusCircle, faTrash, faSave, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
-import { Product, Supplier, ImportDetail } from '../../model/ImportModel';
-import { createImport, getProducts, getSuppliers } from '../../service/importService';
+import { Shrimp, ImportRequest, ImportDetailRequest, Attribute } from '../../model/ImportModel';
+import { createImport, getAttributesName, getShrimpsName, getSuppliersName } from '../../service/importService';
+import { SupplierName } from '../../model/SupplierModel';
+
+import useAuth from '../../hook/useAuth';
 
 const ImportCreatePage: React.FC = () => {
     const navigate = useNavigate();
 
+    const { auth } = useAuth();
     // Form State
     const [supplierId, setSupplierId] = useState<number | string>('');
     const [importDate, setImportDate] = useState<string>(new Date().toISOString().split('T')[0]);
     const [note, setNote] = useState<string>('');
-    const [details, setDetails] = useState<Partial<ImportDetail>[]>([]);
+    const [details, setDetails] = useState<ImportDetailRequest[]>([]);
 
     // Data Source
-    const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-    const [products, setProducts] = useState<Product[]>([]);
+    const [suppliers, setSuppliers] = useState<SupplierName[]>([]);
+    const [shrimps, setShrimps] = useState<Shrimp[]>([]);
+    const [attributes, setAttributes] = useState<Attribute[]>([]);
 
     useEffect(() => {
         const loadInitData = async () => {
-            const [supData, prodData] = await Promise.all([getSuppliers(), getProducts()]);
+            const [supData, shrimpData, attributeData] = await Promise.all([getSuppliersName(), getShrimpsName(), getAttributesName()]);
             setSuppliers(supData);
-            setProducts(prodData);
+            setShrimps(shrimpData);
+            setAttributes(attributeData);
         };
         loadInitData();
     }, []);
 
     const handleAddRow = () => {
-        setDetails([...details, { productId: undefined, quantity: 1, price: 0 }]);
+        setDetails([...details, { shrimpId: 0, quantity: 1, price: 0, batchName: '', batchId: undefined }]);
     };
 
     const handleRemoveRow = (index: number) => {
@@ -52,9 +58,19 @@ const ImportCreatePage: React.FC = () => {
         setDetails(newDetails);
     };
 
-    const handleRowChange = (index: number, field: keyof ImportDetail, value: any) => {
+    const handleRowChange = (index: number, field: keyof ImportDetailRequest, value: any) => {
         const newDetails = [...details];
         newDetails[index] = { ...newDetails[index], [field]: value };
+        // If switching between batchId and batchName, clear the other?
+        if (field === 'batchName' && value) {
+            const updatedItem = { ...newDetails[index] };
+            delete updatedItem.batchId;
+            newDetails[index] = updatedItem;
+        } else if (field === 'batchId' && value) {
+            const updatedItem = { ...newDetails[index] };
+            delete updatedItem.batchName;
+            newDetails[index] = updatedItem;
+        }
         setDetails(newDetails);
     };
 
@@ -74,19 +90,19 @@ const ImportCreatePage: React.FC = () => {
 
         // Validate details
         for (const item of details) {
-            if (!item.productId || !item.quantity || !item.price) {
+            if (!item.shrimpId || !item.quantity || !item.price) {
                 alert("Vui lòng điền đầy đủ thông tin sản phẩm");
                 return;
             }
         }
 
-        const newImport = {
-            importDate: new Date(importDate).toISOString(),
+        const newImport: ImportRequest = {
             supplierId: Number(supplierId),
             totalAmount: calculateTotal(),
-            paymentStatus: 'Unpaid' as const, // Default
+            paymentStatus: "Chưa thanh toán",
             note: note,
-            details: details as ImportDetail[]
+            employeeId: auth?.userId ? Number(auth.userId) : 1,
+            importDetails: details
         };
 
         try {
@@ -122,7 +138,7 @@ const ImportCreatePage: React.FC = () => {
                         >
                             {suppliers.map((option) => (
                                 <MenuItem key={option.id} value={option.id}>
-                                    {option.name} - {option.phone}
+                                    {option.nameSupplier}
                                 </MenuItem>
                             ))}
                         </TextField>
@@ -157,7 +173,7 @@ const ImportCreatePage: React.FC = () => {
                         onClick={handleAddRow}
                         size="small"
                     >
-                        Thêm sản phẩm
+                        Thêm chi tiết nhập hàng
                     </Button>
                 </Typography>
 
@@ -165,9 +181,10 @@ const ImportCreatePage: React.FC = () => {
                     <Table>
                         <TableHead sx={{ bgcolor: '#fafafa' }}>
                             <TableRow>
-                                <TableCell width="40%">Sản phẩm</TableCell>
-                                <TableCell width="20%">Số lượng</TableCell>
-                                <TableCell width="25%">Đơn giá</TableCell>
+                                <TableCell width="30%">Tên loại tôm</TableCell>
+                                <TableCell width="30%">Thuộc tính</TableCell>
+                                <TableCell width="15%">Số lượng</TableCell>
+                                <TableCell width="20%">Đơn giá</TableCell>
                                 <TableCell width="10%">Thành tiền</TableCell>
                                 <TableCell width="5%"></TableCell>
                             </TableRow>
@@ -186,12 +203,26 @@ const ImportCreatePage: React.FC = () => {
                                             select
                                             size="small"
                                             fullWidth
-                                            value={row.productId ?? ''}
-                                            onChange={(e) => handleRowChange(index, 'productId', Number(e.target.value))}
-                                            placeholder="Chọn sản phẩm"
+                                            value={row.shrimpId ?? ''}
+                                            onChange={(e) => handleRowChange(index, 'shrimpId', Number(e.target.value))}
+                                            placeholder="Chọn tên loại tôm"
                                         >
-                                            {products.map((p) => (
-                                                <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>
+                                            {shrimps.map((p) => (
+                                                <MenuItem key={p.id} value={p.id}>{p.nameShrimp}</MenuItem>
+                                            ))}
+                                        </TextField>
+                                    </TableCell>
+                                    <TableCell>
+                                        <TextField
+                                            select
+                                            size="small"
+                                            fullWidth
+                                            value={row.attributeId ?? ''}
+                                            onChange={(e) => handleRowChange(index, 'attributeId', Number(e.target.value))}
+                                            placeholder="Chọn thuộc tính tôm"
+                                        >
+                                            {attributes.map((p) => (
+                                                <MenuItem key={p.id} value={p.id}>{p.nameAttribute}</MenuItem>
                                             ))}
                                         </TextField>
                                     </TableCell>
