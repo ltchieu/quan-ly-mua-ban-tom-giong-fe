@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import ConfirmDialog from '../../component/ConfirmDialog';
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -13,21 +16,17 @@ import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { Import } from '../../model/ImportModel';
-import { getImports } from '../../service/importService';
+import { deleteImport, getImports } from '../../service/importService';
 
 const ImportListPage: React.FC = () => {
     const navigate = useNavigate();
     const [imports, setImports] = useState<Import[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setLoading(true);
         try {
             const data = await getImports();
@@ -42,7 +41,54 @@ const ImportListPage: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'warning' }>({
+        open: false,
+        message: '',
+        severity: 'success',
+    });
+
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    const handleCloseToast = useCallback(() => {
+        setToast(prev => ({ ...prev, open: false }));
+    }, []);
+
+    const handleDeleteInitiate = useCallback((id: number) => {
+        setDeleteId(id);
+        setDeleteDialogOpen(true);
+    }, []);
+
+    const handleCloseDeleteDialog = useCallback(() => {
+        setDeleteDialogOpen(false);
+        setDeleteId(null);
+    }, []);
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (deleteId !== null) {
+            try {
+                await deleteImport(deleteId);
+                setToast({ open: true, message: 'Xóa nhập hàng thành công', severity: 'success' });
+                loadData();
+            } catch (error) {
+                console.error("Failed to delete import", error);
+                setToast({ open: true, message: 'Xóa nhập hàng thất bại', severity: 'error' });
+            } finally {
+                handleCloseDeleteDialog();
+            }
+        }
+    }, [deleteId, loadData, handleCloseDeleteDialog]);
+
+    const handleCancelDelete = useCallback(() => {
+        setToast({ open: true, message: 'Đã hủy xóa bản ghi', severity: 'warning' });
+        handleCloseDeleteDialog();
+    }, [handleCloseDeleteDialog]);
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('vi-VN');
@@ -131,6 +177,10 @@ const ImportListPage: React.FC = () => {
                                                 <IconButton color="info" size="small" onClick={() => navigate(`/imports/${row.id}`)}>
                                                     <FontAwesomeIcon icon={faEye} />
                                                 </IconButton>
+
+                                                <IconButton color="error" size="small" onClick={() => handleDeleteInitiate(row.id)}>
+                                                    <FontAwesomeIcon icon={faTrash} />
+                                                </IconButton>
                                             </Box>
                                         </TableCell>
                                     </TableRow>
@@ -139,6 +189,24 @@ const ImportListPage: React.FC = () => {
                     </Table>
                 </TableContainer>
             </Paper>
+            <ConfirmDialog
+                open={deleteDialogOpen}
+                onClose={handleCancelDelete}
+                onConfirm={handleConfirmDelete}
+                title="Delete Confirmation"
+                content="Do you want to delete this record?"
+            />
+
+            <Snackbar
+                open={toast.open}
+                autoHideDuration={4000}
+                onClose={handleCloseToast}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Alert onClose={handleCloseToast} severity={toast.severity} sx={{ width: '100%' }}>
+                    {toast.message}
+                </Alert>
+            </Snackbar>
         </Box>
     );
 };

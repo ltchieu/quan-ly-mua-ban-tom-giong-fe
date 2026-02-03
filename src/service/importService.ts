@@ -41,6 +41,32 @@ export const createImport = async (newImport: ImportRequest): Promise<Import> =>
     }
 };
 
+export const updateImport = async (id: number, updatedImport: ImportRequest): Promise<Import> => {
+    try {
+        const response = await axiosPrivate.put(`/imports/${id}`, updatedImport);
+        if (response.data && response.data.code === 1000) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to update import");
+    } catch (err: any) {
+        console.error("updateImport error:", err);
+        throw err;
+    }
+};
+
+export const deleteImport = async (id: number): Promise<void> => {
+    try {
+        const response = await axiosPrivate.delete(`/imports/${id}`);
+        if (response.data && response.data.code === 1000) {
+            return;
+        }
+        throw new Error(response.data?.message || "Failed to delete import");
+    } catch (err: any) {
+        console.error("deleteImport error:", err);
+        throw err;
+    }
+};
+
 export const getSuppliersName = async (): Promise<SupplierName[]> => {
     try {
         const response = await axiosPrivate.get('/suppliers/names');
