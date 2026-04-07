@@ -6,6 +6,8 @@ import Layout from '../component/Layout';
 import ImportListPage from '../pages/Import/ImportListPage';
 import ImportCreatePage from '../pages/Import/ImportCreatePage';
 import ImportDetailPage from '../pages/Import/ImportDetailPage';
+import ExportListPage from '../pages/Export/ExportListPage';
+import ExportCreatePage from '../pages/Export/ExportCreatePage';
 
 
 
@@ -24,6 +26,8 @@ const AppRoutes = () => {
                         <Route path="/imports" element={<ImportListPage />} />
                         <Route path="/imports/new" element={<ImportCreatePage />} />
                         <Route path="/imports/:id" element={<ImportDetailPage />} />
+                        <Route path="/exports" element={<ExportListPage />} />
+                        <Route path="/exports/new" element={<ExportCreatePage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
