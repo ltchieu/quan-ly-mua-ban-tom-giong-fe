@@ -15,7 +15,7 @@ import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faEye, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { Export } from '../../model/ExportModel';
 import { deleteExport, getExports } from '../../service/exportService';
@@ -160,6 +160,10 @@ const ExportListPage: React.FC = () => {
                                             <Box display="flex" justifyContent="center" gap={1}>
                                                 <IconButton color="info" size="small" onClick={() => navigate(`/exports/${row.exportId}`)}>
                                                     <FontAwesomeIcon icon={faEye} />
+                                                </IconButton>
+
+                                                <IconButton color="warning" size="small" onClick={() => navigate(`/exports/${row.exportId}`)}>
+                                                    <FontAwesomeIcon icon={faEdit} />
                                                 </IconButton>
 
                                                 <IconButton color="error" size="small" onClick={() => handleDeleteInitiate(row.exportId)}>

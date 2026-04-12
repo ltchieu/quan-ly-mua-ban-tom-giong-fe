@@ -3,7 +3,7 @@ import { Batch, StockItem } from '../model/BatchModel';
 
 export const getBatches = async (): Promise<Batch[]> => {
     try {
-        const response = await axiosPrivate.get('/batches'); // Assuming endpoint
+        const response = await axiosPrivate.get('/batch/batch-name');
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }
@@ -14,10 +14,10 @@ export const getBatches = async (): Promise<Batch[]> => {
     }
 };
 
-// Start of helper to get available items for a batch
+// Start of helper to get available items for a batch`
 export const getStockByBatch = async (batchId: number): Promise<StockItem[]> => {
     try {
-        const response = await axiosPrivate.get(`/batches/${batchId}/stock`); // Hypothetical endpoint
+        const response = await axiosPrivate.get(`/imports/available-stock/${batchId}`);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }

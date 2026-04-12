@@ -1,12 +1,12 @@
 export interface Batch {
     id: number;
-    name: string; // ten_lo
+    batchName: string;
 }
 
 export interface StockItem {
     importDetailId: number;
-    batchName: string;
     shrimpName: string;
-    remainingQuantity: number; // calculated from import qty - exported qty
+    attributeName: string;
+    remainingQuantity: number;
     importPrice: number;
 }

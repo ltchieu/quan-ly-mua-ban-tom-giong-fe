@@ -1,6 +1,6 @@
 export interface Customer {
-    id: number;
-    fullName: string; // ho_ten
+    customerId: number;
+    fullName: string;
+    phoneNumber?: string;
     address?: string;
-    phoneNumber?: string; // sdt
 }

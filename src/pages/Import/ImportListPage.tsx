@@ -16,7 +16,7 @@ import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faEye, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { Import } from '../../model/ImportModel';
 import { deleteImport, getImports } from '../../service/importService';
@@ -176,6 +176,10 @@ const ImportListPage: React.FC = () => {
                                             <Box display="flex" justifyContent="center" gap={1}>
                                                 <IconButton color="info" size="small" onClick={() => navigate(`/imports/${row.id}`)}>
                                                     <FontAwesomeIcon icon={faEye} />
+                                                </IconButton>
+
+                                                <IconButton color="warning" size="small" onClick={() => navigate(`/imports/${row.id}/edit`)}>
+                                                    <FontAwesomeIcon icon={faEdit} />
                                                 </IconButton>
 
                                                 <IconButton color="error" size="small" onClick={() => handleDeleteInitiate(row.id)}>

@@ -3,38 +3,76 @@ export interface Export {
     exportDate: string;
     totalAmount: number;
     customerName: string;
+    customerId?: number;
     paymentMethod: string;
     createdAt?: string;
+    detailItems?: ExportDetailItem[];
 }
 
-export interface ExportDetail {
-    id: number;
-    importDetailId: number;
-    quantity: number;
-    price: number;
-    totalPrice: number;
+export interface ExportDetailItem {
+    batchId: number;
     batchName?: string;
     shrimpName?: string;
+    attributeName?: string;
+    actualQuantity: number;
+    returnedQuantity: number;
+    subTotal: number;
+    returnReason: string;
 }
 
-export interface ExportRequest {
+// ─── Response shape cho GET /exports/{id} ───────────────────────────────────
+export interface ExportDetailResponse {
+    exportInfo: ExportInfo;
+    exportDetails: ExportDetailResponseItem[];
+}
+
+export interface ExportInfo {
+    exportId: number;
     exportDate: string;
-    customerId: number;
+    totalAmount: number;
+    customerId?: number;
+    customerName: string;
     paymentMethod: string;
-    note?: string;
-    details: ExportDetailRequest[];
 }
 
-export interface ExportDetailRequest {
+export interface ExportDetailResponseItem {
     importDetailId: number;
-    quantity: number;
-    price: number;
-    deduction?: number;
-    returnReason?: string;
-    returnQuantity?: number;
+    actualQuantity: number;
+    deductionRate: number;
+    returnedQuantity: number;
+    returnReason: string | null;
+    totalAmount: number;
+    unitPrice: number;
+    importDetail: ImportDetailInfo;
 }
 
+export interface ImportDetailInfo {
+    price: number;
+    quantity: number;
+    batchName: string;
+    batchId: number;
+    shrimpName: string;
+    shrimpId: number;
+    attributeName: string;
+    attributeId: number;
+}
 
+// ─── Request shapes ──────────────────────────────────────────────────────────
+export interface ExportCreationRequest {
+    paymentMethod: string;
+    totalPayment: number;
+    customerId: number;
+    exportDetails: ExportDetailCreationRequest[];
+}
+
+export interface ExportDetailCreationRequest {
+    importDetailId: number;
+    batchId: number;
+    actualQuantity: number;
+    returnedQuantity: number;
+    subTotal: number;
+    returnReason: string;
+}
 
 export interface ExportPagination {
     exports: Export[];

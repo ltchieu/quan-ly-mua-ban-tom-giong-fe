@@ -8,6 +8,7 @@ import ImportCreatePage from '../pages/Import/ImportCreatePage';
 import ImportDetailPage from '../pages/Import/ImportDetailPage';
 import ExportListPage from '../pages/Export/ExportListPage';
 import ExportCreatePage from '../pages/Export/ExportCreatePage';
+import ExportDetailPage from '../pages/Export/ExportDetailPage';
 
 
 
@@ -25,9 +26,11 @@ const AppRoutes = () => {
                         <Route path="/" element={<h1>Home Page</h1>} />
                         <Route path="/imports" element={<ImportListPage />} />
                         <Route path="/imports/new" element={<ImportCreatePage />} />
+                        <Route path="/imports/:id/edit" element={<ImportCreatePage />} />
                         <Route path="/imports/:id" element={<ImportDetailPage />} />
                         <Route path="/exports" element={<ExportListPage />} />
                         <Route path="/exports/new" element={<ExportCreatePage />} />
+                        <Route path="/exports/:id" element={<ExportDetailPage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

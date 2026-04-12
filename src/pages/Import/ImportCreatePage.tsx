@@ -16,15 +16,17 @@ import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlusCircle, faTrash, faSave, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Shrimp, ImportRequest, ImportDetailRequest, Attribute } from '../../model/ImportModel';
-import { createImport, getAttributesName, getShrimpsName, getSuppliersName } from '../../service/importService';
+import { createImport, getAttributesName, getShrimpsName, getSuppliersName, getImportById, updateImport } from '../../service/importService';
 import { SupplierName } from '../../model/SupplierModel';
 
 import useAuth from '../../hook/useAuth';
 
 const ImportCreatePage: React.FC = () => {
     const navigate = useNavigate();
+    const { id } = useParams<{ id: string }>();
+    const isEditMode = Boolean(id);
 
     const { auth } = useAuth();
     // Form State
@@ -44,6 +46,28 @@ const ImportCreatePage: React.FC = () => {
             setSuppliers(supData);
             setShrimps(shrimpData);
             setAttributes(attributeData);
+
+            if (isEditMode && id) {
+                try {
+                    const importData = await getImportById(Number(id));
+                    if (importData) {
+                        setSupplierId(importData.supplierId);
+                        setImportDate(new Date(importData.importDate).toISOString().split('T')[0]);
+                        // setNote(importData.note || '');
+                        
+                        const mappedDetails: ImportDetailRequest[] = importData.importDetails.map(d => ({
+                            id: d.id,
+                            quantity: d.quantity,
+                            price: d.price,
+                            shrimpId: d.shrimpId,
+                            attributeId: d.attributeId
+                        }));
+                        setDetails(mappedDetails);
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch import details:", error);
+                }
+            }
         };
         loadInitData();
     }, []);
@@ -106,8 +130,13 @@ const ImportCreatePage: React.FC = () => {
         };
 
         try {
-            await createImport(newImport);
-            alert("Tạo phiếu nhập thành công!");
+            if (isEditMode && id) {
+                await updateImport(Number(id), newImport);
+                alert("Cập nhật phiếu nhập thành công!");
+            } else {
+                await createImport(newImport);
+                alert("Tạo phiếu nhập thành công!");
+            }
             navigate('/imports');
         } catch (error) {
             console.error(error);
@@ -122,7 +151,7 @@ const ImportCreatePage: React.FC = () => {
                     Quay lại
                 </Button>
                 <Typography variant="h4" component="h1" fontWeight="bold">
-                    Tạo Phiếu Nhập Hàng
+                    {isEditMode ? `Cập nhật Phiếu Nhập #${id}` : 'Tạo Phiếu Nhập Hàng'}
                 </Typography>
             </Box>
 
@@ -285,7 +314,7 @@ const ImportCreatePage: React.FC = () => {
                         startIcon={<FontAwesomeIcon icon={faSave} />}
                         onClick={handleSubmit}
                     >
-                        Lưu Phiếu Nhập
+                        {isEditMode ? 'Cập nhật' : 'Lưu Phiếu Nhập'}
                     </Button>
                 </Box>
             </Paper>

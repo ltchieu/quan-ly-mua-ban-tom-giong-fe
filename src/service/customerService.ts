@@ -3,7 +3,7 @@ import { Customer } from '../model/CustomerModel';
 
 export const getCustomers = async (): Promise<Customer[]> => {
     try {
-        const response = await axiosPrivate.get('/customers'); // Assuming endpoint
+        const response = await axiosPrivate.get('/customers');
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }

@@ -1,5 +1,5 @@
 import { axiosPrivate } from '../api/axios';
-import { ExportPagination, ExportRequest, Export } from '../model/ExportModel';
+import { ExportPagination, ExportCreationRequest, ExportDetailResponse } from '../model/ExportModel';
 
 export const getExports = async (): Promise<ExportPagination> => {
     try {
@@ -14,7 +14,7 @@ export const getExports = async (): Promise<ExportPagination> => {
     }
 };
 
-export const getExportById = async (id: number): Promise<Export | undefined> => {
+export const getExportById = async (id: number): Promise<ExportDetailResponse> => {
     try {
         const response = await axiosPrivate.get(`/exports/${id}`);
         if (response.data && response.data.code === 1000) {
@@ -27,8 +27,9 @@ export const getExportById = async (id: number): Promise<Export | undefined> => 
     }
 };
 
-export const createExport = async (newExport: ExportRequest): Promise<any> => {
+export const createExport = async (newExport: ExportCreationRequest): Promise<any> => {
     try {
+        console.log("createExport", newExport);
         const response = await axiosPrivate.post('/exports', newExport);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
@@ -36,6 +37,20 @@ export const createExport = async (newExport: ExportRequest): Promise<any> => {
         throw new Error(response.data?.message || "Failed to create export");
     } catch (err: any) {
         console.error("createExport error:", err);
+        throw err;
+    }
+};
+
+export const updateExport = async (id: number, updatedExport: ExportCreationRequest): Promise<any> => {
+    try {
+
+        const response = await axiosPrivate.post(`/exports/${id}`, updatedExport);
+        if (response.data && (response.data.code === 200 || response.data.code === 1000)) {
+            return response.data.data;
+        }
+        throw new Error(response.data?.message || "Failed to update export");
+    } catch (err: any) {
+        console.error("updateExport error:", err);
         throw err;
     }
 };
