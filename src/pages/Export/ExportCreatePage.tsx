@@ -28,11 +28,15 @@ import { getBatches, getStockByBatch } from '../../service/batchService';
 
 // DTO nội bộ cho form — chỉ dùng trong trang tạo mới
 interface ExportDetailFormItem {
+    exportDetailId?: number;
     importDetailId: number;
     batchId: number;
     quantity: number;
     price: number;
     returnedQuantity: number;
+    deductionRate: number;
+    shrimpName: string;
+    attributeName: string;
     returnReason: string;
 }
 
@@ -62,6 +66,7 @@ const ExportCreatePage: React.FC = () => {
     const [selectedStockId, setSelectedStockId] = useState<number | ''>('');
     const [quantity, setQuantity] = useState<number | ''>('');
     const [price, setPrice] = useState<number | ''>('');
+    const [deductionRate, setDeductionRate] = useState<number>(0);
 
     // Toast
     const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -114,13 +119,17 @@ const ExportCreatePage: React.FC = () => {
             quantity: Number(quantity),
             price: Number(price),
             returnedQuantity: 0,
+            deductionRate: Number(deductionRate),
+            shrimpName: stockItem.shrimpName,
+            attributeName: stockItem.attributeName,
             returnReason: '',
         }]);
 
         setSelectedStockId('');
         setQuantity('');
         setPrice('');
-    }, [selectedStockId, quantity, price, availableStock, selectedBatchId]);
+        setDeductionRate(0);
+    }, [selectedStockId, quantity, price, deductionRate, availableStock, selectedBatchId]);
 
     const handleRemoveItem = useCallback((index: number) => {
         setDetails(prev => prev.filter((_, i) => i !== index));
@@ -128,12 +137,18 @@ const ExportCreatePage: React.FC = () => {
 
     // [rerender-functional-setstate] Cập nhật từng field của dòng trong bảng
     const handleUpdateItem = useCallback(
-        (index: number, field: 'returnedQuantity' | 'returnReason', value: number | string) => {
+        (index: number, field: 'returnedQuantity' | 'returnReason' | 'deductionRate', value: number | string) => {
+            if (field === 'returnedQuantity' && Number(value) > details[index].quantity) {
+                setToast({ open: true, message: 'Số lượng trả lại không được lớn hơn số lượng xuất', severity: 'error' });
+                setDetails(prev => prev.map((item, i) => i === index ? { ...item, [field]: 0 } : item));
+                return;
+            }
+
             setDetails(prev =>
                 prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
             );
         },
-        []
+        [details, setToast]
     );
 
     const calculateTotal = useCallback(() =>
@@ -153,6 +168,8 @@ const ExportCreatePage: React.FC = () => {
             batchId: d.batchId,
             actualQuantity: d.quantity,
             returnedQuantity: d.returnedQuantity,
+            unitPrice: d.price,
+            deductionRate: d.deductionRate,
             subTotal: d.quantity * d.price,
             returnReason: d.returnReason,
         }));
@@ -309,6 +326,16 @@ const ExportCreatePage: React.FC = () => {
                                 size="small"
                             />
 
+                            <TextField
+                                label="Hao hụt (%)"
+                                type="number"
+                                value={deductionRate}
+                                onChange={(e) => setDeductionRate(Number(e.target.value))}
+                                sx={{ width: 100 }}
+                                size="small"
+                                inputProps={{ min: 0, max: 100, step: 0.1 }}
+                            />
+
                             <IconButton color="primary" onClick={handleAddItem} sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}>
                                 <FontAwesomeIcon icon={faPlus} />
                             </IconButton>
@@ -319,9 +346,11 @@ const ExportCreatePage: React.FC = () => {
                                 <TableHead sx={{ bgcolor: '#f5f5f5' }}>
                                     <TableRow>
                                         <TableCell><strong>Lô hàng</strong></TableCell>
+                                        <TableCell><strong>Loại tôm</strong></TableCell>
                                         <TableCell align="right"><strong>Số lượng</strong></TableCell>
                                         <TableCell align="right"><strong>Giá bán</strong></TableCell>
                                         <TableCell align="right"><strong>Thành tiền</strong></TableCell>
+                                        <TableCell align="right"><strong>Hao hụt (%)</strong></TableCell>
                                         <TableCell align="right"><strong>Trả lại</strong></TableCell>
                                         <TableCell><strong>Lý do trả</strong></TableCell>
                                         <TableCell align="center"><strong>Xóa</strong></TableCell>
@@ -338,11 +367,18 @@ const ExportCreatePage: React.FC = () => {
                                         details.map((item, index) => (
                                             <TableRow key={index}>
                                                 <TableCell>Lô #{item.batchId}</TableCell>
+                                                <TableCell>
+                                                    {item.shrimpName} 
+                                                    <Typography component="span" variant="caption" color="text.secondary" ml={0.5}>
+                                                        ({item.attributeName})
+                                                    </Typography>
+                                                </TableCell>
                                                 <TableCell align="right">{item.quantity.toLocaleString()}</TableCell>
                                                 <TableCell align="right">{item.price.toLocaleString()}</TableCell>
                                                 <TableCell align="right" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
                                                     {(item.quantity * item.price).toLocaleString()}
                                                 </TableCell>
+                                                <TableCell align="right">{item.deductionRate}%</TableCell>
                                                 {/* Số lượng trả lại — inline editable */}
                                                 <TableCell align="right" sx={{ minWidth: 110 }}>
                                                     <TextField

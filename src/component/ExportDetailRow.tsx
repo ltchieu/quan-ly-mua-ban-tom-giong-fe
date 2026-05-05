@@ -28,8 +28,24 @@ const ExportDetailRow: React.FC<ExportDetailRowProps> = ({ item, formatCurrency 
             )}
         </TableCell>
 
+        {/* Đơn giá */}
+        <TableCell align="right">
+            {formatCurrency(item.unitPrice)}
+        </TableCell>
+
         {/* Số lượng xuất thực tế */}
         <TableCell align="right">{item.actualQuantity.toLocaleString()}</TableCell>
+
+        {/* Tỷ lệ hao hụt (%) */}
+        <TableCell align="right">
+            {item.deductionRate > 0 ? (
+                <Typography variant="body2" sx={{ fontWeight: 500, color: 'warning.main' }}>
+                    {item.deductionRate}%
+                </Typography>
+            ) : (
+                <Typography variant="body2" color="text.secondary">0%</Typography>
+            )}
+        </TableCell>
 
         {/* Số lượng trả lại */}
         <TableCell align="right">

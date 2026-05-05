@@ -36,6 +36,7 @@ export interface ExportInfo {
 }
 
 export interface ExportDetailResponseItem {
+    exportDetailId: number;
     importDetailId: number;
     actualQuantity: number;
     deductionRate: number;
@@ -66,10 +67,13 @@ export interface ExportCreationRequest {
 }
 
 export interface ExportDetailCreationRequest {
+    exportDetailId?: number;
     importDetailId: number;
     batchId: number;
     actualQuantity: number;
     returnedQuantity: number;
+    unitPrice: number;
+    deductionRate: number;
     subTotal: number;
     returnReason: string;
 }

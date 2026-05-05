@@ -17,6 +17,7 @@ export const getExports = async (): Promise<ExportPagination> => {
 export const getExportById = async (id: number): Promise<ExportDetailResponse> => {
     try {
         const response = await axiosPrivate.get(`/exports/${id}`);
+        console.log("getExportById", response.data);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }
@@ -44,7 +45,8 @@ export const createExport = async (newExport: ExportCreationRequest): Promise<an
 export const updateExport = async (id: number, updatedExport: ExportCreationRequest): Promise<any> => {
     try {
 
-        const response = await axiosPrivate.post(`/exports/${id}`, updatedExport);
+        const response = await axiosPrivate.put(`/exports/${id}`, updatedExport);
+        console.log("updateExport", response.data);
         if (response.data && (response.data.code === 200 || response.data.code === 1000)) {
             return response.data.data;
         }

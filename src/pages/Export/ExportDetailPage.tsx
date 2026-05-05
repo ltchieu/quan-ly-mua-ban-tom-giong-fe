@@ -38,12 +38,17 @@ import ExportDetailRow from '../../component/ExportDetailRow';
 
 // ─── DTO nội bộ cho form edit ──────────────────────────────────────────────
 interface ExportDetailFormItem {
+    exportDetailId?: number;
     importDetailId: number;
     batchId: number;
     quantity: number;
     price: number;
     returnedQuantity: number;
+    deductionRate: number;
+    shrimpName: string;
+    attributeName: string;
     returnReason: string;
+    isNew?: boolean;
 }
 
 // ─── helpers ───────────────────────────────────────────────────────────────
@@ -96,6 +101,7 @@ const ExportDetailPage: React.FC = () => {
     const [selectedStockId, setSelectedStockId] = useState<number | ''>('');
     const [entryQty, setEntryQty] = useState<number | ''>('');
     const [entryPrice, setEntryPrice] = useState<number | ''>('');
+    const [entryDeductionRate, setEntryDeductionRate] = useState<number>(0);
 
     // Toast
     const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -148,12 +154,17 @@ const ExportDetailPage: React.FC = () => {
 
             // Pre-fill details từ exportDetails
             setEditDetails(exportDetails.map(d => ({
+                exportDetailId: d.exportDetailId,
                 importDetailId: d.importDetailId,
                 batchId: d.importDetail.batchId,
                 quantity: d.actualQuantity,
                 price: d.unitPrice,
                 returnedQuantity: d.returnedQuantity,
+                deductionRate: d.deductionRate,
+                shrimpName: d.importDetail.shrimpName,
+                attributeName: d.importDetail.attributeName,
                 returnReason: d.returnReason ?? '',
+                isNew: false,
             })));
 
             setIsEditing(true);
@@ -194,25 +205,35 @@ const ExportDetailPage: React.FC = () => {
             quantity: Number(entryQty),
             price: Number(entryPrice),
             returnedQuantity: 0,
+            deductionRate: entryDeductionRate,
+            shrimpName: stock.shrimpName,
+            attributeName: stock.attributeName,
             returnReason: '',
+            isNew: true,
         }]);
         setSelectedStockId('');
         setEntryQty('');
         setEntryPrice('');
-    }, [selectedStockId, entryQty, entryPrice, availableStock, selectedBatchId]);
+        setEntryDeductionRate(0);
+    }, [selectedStockId, entryQty, entryPrice, entryDeductionRate, availableStock, selectedBatchId]);
 
     const handleRemoveEditItem = useCallback((index: number) => {
         setEditDetails(prev => prev.filter((_, i) => i !== index));
     }, []);
 
-    // [rerender-functional-setstate] Cập nhật từng field của 1 dòng trong editDetails
     const handleUpdateEditItem = useCallback(
-        (index: number, field: 'returnedQuantity' | 'returnReason', value: number | string) => {
+        (index: number, field: 'returnedQuantity' | 'returnReason' | 'deductionRate', value: number | string) => {
+            if (field === 'returnedQuantity' && Number(value) > editDetails[index].quantity) {
+                setToast({ open: true, message: 'Số lượng trả lại không được lớn hơn số lượng xuất', severity: 'error' });
+                setEditDetails(prev => prev.map((item, i) => i === index ? { ...item, [field]: 0 } : item));
+                return;
+            }
+
             setEditDetails(prev =>
                 prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
             );
         },
-        []
+        [editDetails, setToast]
     );
 
     const handleSaveEdit = useCallback(async () => {
@@ -226,14 +247,21 @@ const ExportDetailPage: React.FC = () => {
             paymentMethod: PAYMENT_METHOD_MAP[editPaymentMethod] ?? editPaymentMethod,
             totalPayment: calculateEditTotal(),
             exportDetails: editDetails.map((d): ExportDetailCreationRequest => ({
+                exportDetailId: d.exportDetailId,
                 importDetailId: d.importDetailId,
                 batchId: d.batchId,
                 actualQuantity: d.quantity,
                 returnedQuantity: d.returnedQuantity,
+                unitPrice: d.price,
+                deductionRate: d.deductionRate,
                 subTotal: d.quantity * d.price,
                 returnReason: d.returnReason,
             })),
         };
+
+        console.log("Saving Export with Request Payload:", request);
+        console.log("Export ID:", id);
+
         try {
             await updateExport(Number(id), request);
             setToast({ open: true, message: 'Cập nhật đơn xuất thành công', severity: 'success' });
@@ -406,6 +434,14 @@ const ExportDetailPage: React.FC = () => {
                                     sx={{ width: 150 }} size="small"
                                 />
 
+                                <TextField
+                                    label="Hao hụt (%)" type="number"
+                                    value={entryDeductionRate}
+                                    onChange={(e) => setEntryDeductionRate(Number(e.target.value))}
+                                    sx={{ width: 100 }} size="small"
+                                    inputProps={{ min: 0, max: 100, step: 0.1 }}
+                                />
+
                                 <IconButton color="warning" onClick={handleAddEditItem}
                                     sx={{ bgcolor: '#fff3e0', '&:hover': { bgcolor: '#ffe0b2' } }}>
                                     <FontAwesomeIcon icon={faPlus} />
@@ -417,9 +453,11 @@ const ExportDetailPage: React.FC = () => {
                                     <TableHead sx={{ bgcolor: '#f5f5f5' }}>
                                         <TableRow>
                                             <TableCell><strong>Lô hàng</strong></TableCell>
+                                            <TableCell><strong>Loại tôm</strong></TableCell>
                                             <TableCell align="right"><strong>Số lượng</strong></TableCell>
                                             <TableCell align="right"><strong>Giá bán</strong></TableCell>
                                             <TableCell align="right"><strong>Thành tiền</strong></TableCell>
+                                            <TableCell align="right"><strong>Hao hụt (%)</strong></TableCell>
                                             <TableCell align="right"><strong>Trả lại</strong></TableCell>
                                             <TableCell><strong>Lý do trả</strong></TableCell>
                                             <TableCell align="center"><strong>Xóa</strong></TableCell>
@@ -436,10 +474,29 @@ const ExportDetailPage: React.FC = () => {
                                             editDetails.map((item, index) => (
                                                 <TableRow key={index} sx={{ '&:hover': { bgcolor: '#fafafa' } }}>
                                                     <TableCell>Lô #{item.batchId}</TableCell>
+                                                    <TableCell>
+                                                        {item.shrimpName}
+                                                        <Typography variant="caption" color="text.secondary" sx={{ ml: 0.5 }}>
+                                                            ({item.attributeName})
+                                                        </Typography>
+                                                    </TableCell>
                                                     <TableCell align="right">{item.quantity.toLocaleString()}</TableCell>
                                                     <TableCell align="right">{item.price.toLocaleString()}</TableCell>
                                                     <TableCell align="right" sx={{ fontWeight: 'bold', color: 'warning.main' }}>
                                                         {formatCurrency(item.quantity * item.price)}
+                                                    </TableCell>
+                                                    {/* Tỷ lệ hao hụt (%) */}
+                                                    <TableCell align="right" sx={{ minWidth: 100 }}>
+                                                        <TextField
+                                                            type="number"
+                                                            size="small"
+                                                            value={item.deductionRate}
+                                                            onChange={(e) =>
+                                                                handleUpdateEditItem(index, 'deductionRate', Number(e.target.value))
+                                                            }
+                                                            inputProps={{ min: 0, max: 100, step: 0.1, style: { textAlign: 'right' } }}
+                                                            sx={{ width: 80 }}
+                                                        />
                                                     </TableCell>
                                                     {/* Số lượng trả lại — inline editable */}
                                                     <TableCell align="right" sx={{ minWidth: 110 }}>
@@ -566,7 +623,9 @@ const ExportDetailPage: React.FC = () => {
                                     <TableRow>
                                         <TableCell><strong>Lô hàng</strong></TableCell>
                                         <TableCell><strong>Loại tôm</strong></TableCell>
+                                        <TableCell align="right"><strong>Đơn giá</strong></TableCell>
                                         <TableCell align="right"><strong>Số lượng xuất</strong></TableCell>
+                                        <TableCell align="right"><strong>Hao hụt</strong></TableCell>
                                         <TableCell align="right"><strong>Trả lại</strong></TableCell>
                                         <TableCell align="right"><strong>Thành tiền</strong></TableCell>
                                         <TableCell><strong>Lý do trả</strong></TableCell>
