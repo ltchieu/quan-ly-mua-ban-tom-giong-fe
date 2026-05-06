@@ -8,7 +8,8 @@ export interface Customer {
 export interface CustomerPageResponse {
     customers: CustomerApiDto[];
     totalPages: number;
-    totalElements: number;
+    currentPage: number;
+    totalItems: number;
 }
 
 export interface CustomerApiDto {

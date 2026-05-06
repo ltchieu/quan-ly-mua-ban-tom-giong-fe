@@ -12,6 +12,9 @@ import ExportDetailPage from '../pages/Export/ExportDetailPage';
 import CustomerListPage from '../pages/Customer/CustomerListPage';
 import CustomerCreatePage from '../pages/Customer/CustomerCreatePage';
 import CustomerDetailPage from '../pages/Customer/CustomerDetailPage';
+import SupplierListPage from '../pages/Supplier/SupplierListPage';
+import SupplierCreatePage from '../pages/Supplier/SupplierCreatePage';
+import SupplierDetailPage from '../pages/Supplier/SupplierDetailPage';
 
 
 const AppRoutes = () => {
@@ -36,6 +39,9 @@ const AppRoutes = () => {
                         <Route path="/customer" element={<CustomerListPage />} />
                         <Route path="/customer/new" element={<CustomerCreatePage />} />
                         <Route path="/customer/:id" element={<CustomerDetailPage />} />
+                        <Route path="/supplier" element={<SupplierListPage />} />
+                        <Route path="/supplier/new" element={<SupplierCreatePage />} />
+                        <Route path="/supplier/:id" element={<SupplierDetailPage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
@@ -51,3 +57,4 @@ const AppRoutes = () => {
 }
 
 export default AppRoutes;
+

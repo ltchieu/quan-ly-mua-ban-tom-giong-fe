@@ -50,7 +50,7 @@ const CustomerListPage: React.FC = () => {
             const data = await getCustomersPaginated(page, rowsPerPage, debouncedSearchName);
             if (data) {
                 setCustomers(data.customers);
-                setTotalElements(data.totalElements);
+                setTotalElements(data.totalItems);
             } else {
                 setCustomers([]);
                 setTotalElements(0);

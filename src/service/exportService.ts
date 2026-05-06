@@ -28,7 +28,6 @@ export const getExports = async (
 export const getExportById = async (id: number): Promise<ExportDetailResponse> => {
     try {
         const response = await axiosPrivate.get(`/exports/${id}`);
-        console.log("getExportById", response.data);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }
@@ -41,7 +40,6 @@ export const getExportById = async (id: number): Promise<ExportDetailResponse> =
 
 export const createExport = async (newExport: ExportCreationRequest): Promise<any> => {
     try {
-        console.log("createExport", newExport);
         const response = await axiosPrivate.post('/exports', newExport);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
@@ -57,8 +55,7 @@ export const updateExport = async (id: number, updatedExport: ExportCreationRequ
     try {
 
         const response = await axiosPrivate.put(`/exports/${id}`, updatedExport);
-        console.log("updateExport", response.data);
-        if (response.data && (response.data.code === 200 || response.data.code === 1000)) {
+        if (response.data && (response.data.code === 1000)) {
             return response.data.data;
         }
         throw new Error(response.data?.message || "Failed to update export");
