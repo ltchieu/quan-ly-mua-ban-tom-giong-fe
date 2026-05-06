@@ -1,9 +1,20 @@
 import { axiosPrivate } from '../api/axios';
 import { ExportPagination, ExportCreationRequest, ExportDetailResponse } from '../model/ExportModel';
 
-export const getExports = async (): Promise<ExportPagination> => {
+export const getExports = async (
+    page: number = 0,
+    size: number = 15,
+    startDate?: string,
+    endDate?: string,
+    customerId?: number | null,
+): Promise<ExportPagination> => {
     try {
-        const response = await axiosPrivate.get('/exports');
+        const params: Record<string, any> = { page, size };
+        if (startDate) params.startDate = startDate;
+        if (endDate) params.endDate = endDate;
+        if (customerId) params.customerId = customerId;
+
+        const response = await axiosPrivate.get('/exports', { params });
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }

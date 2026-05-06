@@ -11,41 +11,45 @@ import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
+import TablePagination from "@mui/material/TablePagination";
 import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
+import TextField from "@mui/material/TextField";
+import Autocomplete from "@mui/material/Autocomplete";
+import CircularProgress from "@mui/material/CircularProgress";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faEye, faTrash, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faTrash, faEdit, faFilterCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router-dom';
 import { Import } from '../../model/ImportModel';
-import { deleteImport, getImports } from '../../service/importService';
+import { SupplierName } from '../../model/SupplierModel';
+import { deleteImport, getImports, getSuppliersName } from '../../service/importService';
+import useDebounce from '../../hook/useDebounce';
+import Tooltip from "@mui/material/Tooltip";
 
 const ImportListPage: React.FC = () => {
     const navigate = useNavigate();
     const [imports, setImports] = useState<Import[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        try {
-            const data = await getImports();
-            if (data && Array.isArray(data.imports)) {
-                setImports(data.imports);
-            } else {
-                console.warn("Data received from API is valid pagination object:", data);
-                setImports([]);
-            }
-        } catch (error) {
-            console.error("Failed to load imports", error);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    // Pagination
+    const [page, setPage] = useState<number>(0);
+    const [rowsPerPage, setRowsPerPage] = useState<number>(15);
+    const [totalElements, setTotalElements] = useState<number>(0);
 
-    useEffect(() => {
-        loadData();
-    }, [loadData]);
+    // Filter states
+    const [startDate, setStartDate] = useState<string>('');
+    const [endDate, setEndDate] = useState<string>('');
+    const [selectedSupplier, setSelectedSupplier] = useState<SupplierName | null>(null);
+
+    // Supplier list for combobox
+    const [suppliers, setSuppliers] = useState<SupplierName[]>([]);
+    const [suppliersLoading, setSuppliersLoading] = useState<boolean>(false);
+
+    // Debounce filter values to avoid excessive API calls
+    const debouncedStartDate = useDebounce(startDate, 500);
+    const debouncedEndDate = useDebounce(endDate, 500);
+    const debouncedSupplierId = useDebounce(selectedSupplier?.id ?? null, 500);
 
     const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'warning' }>({
         open: false,
@@ -55,6 +59,78 @@ const ImportListPage: React.FC = () => {
 
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deleteId, setDeleteId] = useState<number | null>(null);
+
+    // Load supplier list for combobox
+    useEffect(() => {
+        const loadSuppliers = async () => {
+            setSuppliersLoading(true);
+            try {
+                const data = await getSuppliersName();
+                setSuppliers(data);
+            } catch (error) {
+                console.error("Failed to load suppliers", error);
+            } finally {
+                setSuppliersLoading(false);
+            }
+        };
+        loadSuppliers();
+    }, []);
+
+    // Build ISO datetime string from date input (yyyy-MM-dd -> yyyy-MM-ddT00:00:00 or T23:59:59)
+    const toISOStart = (dateStr: string) => dateStr ? `${dateStr}T00:00:00` : undefined;
+    const toISOEnd = (dateStr: string) => dateStr ? `${dateStr}T23:59:59` : undefined;
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        try {
+            const data = await getImports(
+                page,
+                rowsPerPage,
+                toISOStart(debouncedStartDate),
+                toISOEnd(debouncedEndDate),
+                debouncedSupplierId,
+            );
+            if (data && Array.isArray(data.imports)) {
+                setImports(data.imports);
+                setTotalElements(data.totalItems);
+            } else {
+                setImports([]);
+                setTotalElements(0);
+            }
+        } catch (error) {
+            console.error("Failed to load imports", error);
+            setToast({ open: true, message: 'Lỗi tải danh sách nhập hàng', severity: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }, [page, rowsPerPage, debouncedStartDate, debouncedEndDate, debouncedSupplierId]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    // Reset page to 0 when filters change
+    useEffect(() => {
+        setPage(0);
+    }, [debouncedStartDate, debouncedEndDate, debouncedSupplierId]);
+
+    const handleChangePage = useCallback((_event: unknown, newPage: number) => {
+        setPage(newPage);
+    }, []);
+
+    const handleChangeRowsPerPage = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
+    }, []);
+
+    const handleClearFilters = useCallback(() => {
+        setStartDate('');
+        setEndDate('');
+        setSelectedSupplier(null);
+        setPage(0);
+    }, []);
+
+    const hasActiveFilters = startDate || endDate || selectedSupplier;
 
     const handleCloseToast = useCallback(() => {
         setToast(prev => ({ ...prev, open: false }));
@@ -130,9 +206,72 @@ const ImportListPage: React.FC = () => {
                 </Button>
             </Box>
 
+            {/* Filter Section */}
+            <Paper sx={{ p: 3, borderRadius: 2, mb: 3 }}>
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <TextField
+                        label="Từ ngày"
+                        type="date"
+                        size="small"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        slotProps={{ inputLabel: { shrink: true } }}
+                        sx={{ minWidth: 180 }}
+                    />
+                    <TextField
+                        label="Đến ngày"
+                        type="date"
+                        size="small"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        slotProps={{ inputLabel: { shrink: true } }}
+                        sx={{ minWidth: 180 }}
+                    />
+                    <Autocomplete
+                        options={suppliers}
+                        getOptionLabel={(option) => option.nameSupplier}
+                        value={selectedSupplier}
+                        onChange={(_event, newValue) => setSelectedSupplier(newValue)}
+                        loading={suppliersLoading}
+                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                label="Nhà cung cấp"
+                                size="small"
+                                slotProps={{
+                                    input: {
+                                        ...params.InputProps,
+                                        endAdornment: (
+                                            <>
+                                                {suppliersLoading ? <CircularProgress color="inherit" size={20} /> : null}
+                                                {params.InputProps.endAdornment}
+                                            </>
+                                        ),
+                                    },
+                                }}
+                            />
+                        )}
+                        sx={{ minWidth: 250 }}
+                    />
+                    {hasActiveFilters && (
+                        <Tooltip title="Xóa bộ lọc">
+                            <IconButton
+                                color="error"
+                                onClick={handleClearFilters}
+                                size="small"
+                                sx={{ bgcolor: '#ffebee', '&:hover': { bgcolor: '#ffcdd2' } }}
+                            >
+                                <FontAwesomeIcon icon={faFilterCircleXmark} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                </Box>
+            </Paper>
+
             <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <TableContainer>
-                    <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                    <Table sx={{ minWidth: 650 }} aria-label="import table">
                         <TableHead sx={{ bgcolor: '#f5f5f5' }}>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
@@ -146,11 +285,15 @@ const ImportListPage: React.FC = () => {
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} align="center">Đang tải dữ liệu...</TableCell>
+                                    <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
+                                        <CircularProgress />
+                                    </TableCell>
                                 </TableRow>
                             ) : (!imports || !Array.isArray(imports) || imports.length === 0) ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} align="center">Chưa có dữ liệu</TableCell>
+                                    <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'text.secondary' }}>
+                                        Không tìm thấy dữ liệu nhập hàng.
+                                    </TableCell>
                                 </TableRow>
                             ) : (
                                 imports.map((row) => (
@@ -192,13 +335,26 @@ const ImportListPage: React.FC = () => {
                         </TableBody>
                     </Table>
                 </TableContainer>
+
+                <TablePagination
+                    rowsPerPageOptions={[5, 10, 15, 25]}
+                    component="div"
+                    count={totalElements}
+                    rowsPerPage={rowsPerPage}
+                    page={page}
+                    onPageChange={handleChangePage}
+                    onRowsPerPageChange={handleChangeRowsPerPage}
+                    labelRowsPerPage="Số hàng mỗi trang:"
+                    labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `hơn ${to}`}`}
+                />
             </Paper>
+
             <ConfirmDialog
                 open={deleteDialogOpen}
                 onClose={handleCancelDelete}
                 onConfirm={handleConfirmDelete}
-                title="Delete Confirmation"
-                content="Do you want to delete this record?"
+                title="Xác nhận xóa"
+                content="Bạn có chắc chắn muốn xóa đơn nhập hàng này không?"
             />
 
             <Snackbar

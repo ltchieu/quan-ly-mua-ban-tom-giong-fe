@@ -2,9 +2,20 @@ import { Import, Shrimp, ImportPagination, ImportRequest, Attribute, ImportDetai
 import { axiosPrivate } from '../api/axios';
 import { SupplierName } from '../model/SupplierModel';
 
-export const getImports = async (): Promise<ImportPagination> => {
+export const getImports = async (
+    page: number = 0,
+    size: number = 15,
+    startDate?: string,
+    endDate?: string,
+    supplierId?: number | null,
+): Promise<ImportPagination> => {
     try {
-        const response = await axiosPrivate.get('/imports');
+        const params: Record<string, any> = { page, size };
+        if (startDate) params.startDate = startDate;
+        if (endDate) params.endDate = endDate;
+        if (supplierId) params.supplierId = supplierId;
+
+        const response = await axiosPrivate.get('/imports', { params });
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }

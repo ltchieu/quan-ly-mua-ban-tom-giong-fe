@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useDeferredValue } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -21,6 +21,7 @@ import IconButton from '@mui/material/IconButton';
 
 import { CustomerApiDto } from '../../model/CustomerModel';
 import { getCustomersPaginated } from '../../service/customerService';
+import useDebounce from '../../hook/useDebounce';
 
 const CustomerListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -33,8 +34,8 @@ const CustomerListPage: React.FC = () => {
     const [totalElements, setTotalElements] = useState<number>(0);
 
     const [searchName, setSearchName] = useState<string>('');
-    // Use deferred value for the search input to avoid re-rendering/fetching on every keystroke
-    const deferredSearchName = useDeferredValue(searchName);
+    // Debounce search input to avoid API calls on every keystroke (500ms delay)
+    const debouncedSearchName = useDebounce(searchName, 500);
 
     const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
         open: false,
@@ -46,7 +47,7 @@ const CustomerListPage: React.FC = () => {
     const fetchCustomers = useCallback(async () => {
         setLoading(true);
         try {
-            const data = await getCustomersPaginated(page, rowsPerPage, deferredSearchName);
+            const data = await getCustomersPaginated(page, rowsPerPage, debouncedSearchName);
             if (data) {
                 setCustomers(data.customers);
                 setTotalElements(data.totalElements);
@@ -60,7 +61,7 @@ const CustomerListPage: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    }, [page, rowsPerPage, deferredSearchName]);
+    }, [page, rowsPerPage, debouncedSearchName]);
 
     // Effect to trigger fetch when dependencies change
     useEffect(() => {
@@ -70,7 +71,7 @@ const CustomerListPage: React.FC = () => {
     // Reset page to 0 when search term changes
     useEffect(() => {
         setPage(0);
-    }, [deferredSearchName]);
+    }, [debouncedSearchName]);
 
     const handleChangePage = useCallback((event: unknown, newPage: number) => {
         setPage(newPage);
