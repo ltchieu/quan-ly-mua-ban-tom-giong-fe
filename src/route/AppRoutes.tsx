@@ -15,6 +15,9 @@ import CustomerDetailPage from '../pages/Customer/CustomerDetailPage';
 import SupplierListPage from '../pages/Supplier/SupplierListPage';
 import SupplierCreatePage from '../pages/Supplier/SupplierCreatePage';
 import SupplierDetailPage from '../pages/Supplier/SupplierDetailPage';
+import ShrimpListPage from '../pages/Shrimp/ShrimpListPage';
+import ShrimpCreatePage from '../pages/Shrimp/ShrimpCreatePage';
+import ShrimpDetailPage from '../pages/Shrimp/ShrimpDetailPage';
 
 
 const AppRoutes = () => {
@@ -42,6 +45,9 @@ const AppRoutes = () => {
                         <Route path="/supplier" element={<SupplierListPage />} />
                         <Route path="/supplier/new" element={<SupplierCreatePage />} />
                         <Route path="/supplier/:id" element={<SupplierDetailPage />} />
+                        <Route path="/shrimp" element={<ShrimpListPage />} />
+                        <Route path="/shrimp/new" element={<ShrimpCreatePage />} />
+                        <Route path="/shrimp/:id" element={<ShrimpDetailPage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
