@@ -260,7 +260,7 @@ const ImportListPage: React.FC = () => {
                                 color="error"
                                 onClick={handleClearFilters}
                                 size="small"
-                                sx={{ bgcolor: '#ffebee', '&:hover': { bgcolor: '#ffcdd2' } }}
+                                sx={{ '&:hover': { bgcolor: 'rgba(176, 91, 90, 0.08)' } }}
                             >
                                 <FontAwesomeIcon icon={faFilterCircleXmark} />
                             </IconButton>
@@ -272,7 +272,7 @@ const ImportListPage: React.FC = () => {
             <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <TableContainer>
                     <Table sx={{ minWidth: 650 }} aria-label="import table">
-                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
                                 <TableCell><strong>Ngày nhập</strong></TableCell>
@@ -299,7 +299,7 @@ const ImportListPage: React.FC = () => {
                                 imports.map((row) => (
                                     <TableRow
                                         key={row.id}
-                                        sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f9f9f9' } }}
+                                        sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                                     >
                                         <TableCell component="th" scope="row">#{row.id}</TableCell>
                                         <TableCell>{formatDate(row.importDate)}</TableCell>

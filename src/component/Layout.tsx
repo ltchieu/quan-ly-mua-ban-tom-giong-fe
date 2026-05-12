@@ -3,8 +3,12 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import useAuth from '../hook/useAuth';
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 import { Sidebar } from './SideBar';
 import UserMenu from './UserMenu';
+import { useThemeContext } from '../context/ThemeContext';
 
 
 const Layout = () => {
@@ -55,15 +59,19 @@ const Layout = () => {
 
     const { auth } = useAuth();
     const navigate = useNavigate();
+    const { mode, toggleColorMode } = useThemeContext();
 
     return (
         <Box sx={{ display: "flex" }}>
             <Sidebar />
             <Box
                 component="main"
-                sx={{ flexGrow: 1, py: 2, backgroundColor: "#F9FAFB" }}
+                sx={{ flexGrow: 1, py: 2, bgcolor: "background.default" }}
             >
-                <Box display="flex" justifyContent="flex-end" sx={{ mb: 7, mr: 7 }}>
+                <Box display="flex" justifyContent="flex-end" alignItems="center" gap={2} sx={{ mb: 7, mr: 7 }}>
+                    <IconButton onClick={toggleColorMode} color="inherit">
+                        {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
+                    </IconButton>
                     {auth?.accessToken ? (
                         <UserMenu />
                     ) : (

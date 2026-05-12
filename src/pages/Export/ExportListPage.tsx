@@ -247,7 +247,7 @@ const ExportListPage: React.FC = () => {
                                 color="error"
                                 onClick={handleClearFilters}
                                 size="small"
-                                sx={{ bgcolor: '#ffebee', '&:hover': { bgcolor: '#ffcdd2' } }}
+                                sx={{ '&:hover': { bgcolor: 'rgba(176, 91, 90, 0.08)' } }}
                             >
                                 <FontAwesomeIcon icon={faFilterCircleXmark} />
                             </IconButton>
@@ -259,7 +259,7 @@ const ExportListPage: React.FC = () => {
             <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <TableContainer>
                     <Table sx={{ minWidth: 650 }} aria-label="export table">
-                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
                                 <TableCell><strong>Ngày xuất</strong></TableCell>
@@ -286,7 +286,7 @@ const ExportListPage: React.FC = () => {
                                 exports.map((row) => (
                                     <TableRow
                                         key={row.exportId}
-                                        sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f9f9f9' } }}
+                                        sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                                     >
                                         <TableCell component="th" scope="row">#{row.exportId}</TableCell>
                                         <TableCell>{formatDate(row.exportDate)}</TableCell>

@@ -69,7 +69,7 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, color, bgColor 
                 width: 48,
                 height: 48,
                 borderRadius: 2,
-                bgcolor: bgColor,
+                bgcolor: 'background.paper',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -208,7 +208,7 @@ const ShrimpDetailPage: React.FC = () => {
                         <Box
                             sx={{
                                 p: 2,
-                                bgcolor: stats.totalNumberImport > 0 ? '#e8f5e9' : '#fff3e0',
+                                bgcolor: 'background.paper',
                                 borderRadius: 2,
                                 textAlign: 'center',
                             }}

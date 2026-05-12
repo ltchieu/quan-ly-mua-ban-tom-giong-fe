@@ -115,7 +115,7 @@ const ImportDetailPage: React.FC = () => {
 
             <TableContainer component={Paper} variant="outlined">
                 <Table>
-                    <TableHead sx={{ bgcolor: '#fafafa' }}>
+                    <TableHead>
                         <TableRow>
                             <TableCell sx={{ fontWeight: 'bold' }}>Sản phẩm</TableCell>
                             <TableCell sx={{ fontWeight: 'bold' }}>Lô hàng</TableCell>

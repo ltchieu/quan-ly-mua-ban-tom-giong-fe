@@ -12,7 +12,7 @@ interface ExportDetailRowProps {
 }
 
 const ExportDetailRow: React.FC<ExportDetailRowProps> = ({ item, formatCurrency }) => (
-    <TableRow sx={{ '&:last-child td': { border: 0 }, '&:hover': { bgcolor: '#fafafa' } }}>
+    <TableRow hover sx={{ '&:last-child td': { border: 0 } }}>
         {/* Lô hàng — lấy từ importDetail.batchName */}
         <TableCell>
             {item.importDetail.batchName || `Lô #${item.importDetail.batchId}`}

@@ -212,7 +212,7 @@ const CustomerDetailPage: React.FC = () => {
                         </Box>
 
                         {/* Revenue summary */}
-                        <Box sx={{ mb: 3, p: 2, bgcolor: '#e3f2fd', borderRadius: 2 }}>
+                        <Box sx={{ mb: 3, p: 2, border: '1px solid #E5E4E2', borderRadius: 2 }}>
                             <Typography variant="subtitle2" color="text.secondary">Tổng doanh thu</Typography>
                             <Typography variant="h5" color="primary" fontWeight="bold">
                                 {formatCurrency(totalRevenue)}
@@ -221,7 +221,7 @@ const CustomerDetailPage: React.FC = () => {
 
                         <TableContainer sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                             <Table size="small">
-                                <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                                <TableHead>
                                     <TableRow>
                                         <TableCell><strong>Mã đơn</strong></TableCell>
                                         <TableCell><strong>Ngày xuất</strong></TableCell>
@@ -258,7 +258,7 @@ const CustomerDetailPage: React.FC = () => {
                                                         color="primary"
                                                         size="small"
                                                         onClick={() => navigate(`/exports/${exp.exportId}`)}
-                                                        sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}
+                                                        sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}
                                                     >
                                                         <FontAwesomeIcon icon={faEye} />
                                                     </IconButton>

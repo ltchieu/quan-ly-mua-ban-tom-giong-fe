@@ -59,20 +59,10 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             </DialogContent>
 
             <DialogActions sx={{ justifyContent: 'flex-end', pr: 3, pb: 3, gap: 2 }}>
-                <Button onClick={onClose} variant="text"
-                    sx={{
-                        color: '#00bcd4',
-                        fontWeight: 'bold'
-                    }}>
+                <Button onClick={onClose} variant="text" sx={{ fontWeight: 'bold' }}>
                     No
                 </Button>
-                <Button onClick={onConfirm} variant="contained" color="primary"
-                    sx={{
-                        bgcolor: '#00bcd4',
-                        '&:hover': { bgcolor: '#00acc1' },
-                        fontWeight: 'bold',
-                        px: 2.4,
-                    }}>
+                <Button onClick={onConfirm} variant="contained" color="primary" sx={{ fontWeight: 'bold', px: 2.4 }}>
                     Yes
                 </Button>
             </DialogActions>

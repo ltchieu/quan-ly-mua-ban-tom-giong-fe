@@ -208,7 +208,7 @@ const ImportCreatePage: React.FC = () => {
 
                 <TableContainer component={Paper} variant="outlined" sx={{ mb: 3 }}>
                     <Table>
-                        <TableHead sx={{ bgcolor: '#fafafa' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell width="30%">Tên loại tôm</TableCell>
                                 <TableCell width="30%">Thuộc tính</TableCell>

@@ -128,7 +128,7 @@ const ShrimpListPage: React.FC = () => {
 
                 <TableContainer>
                     <Table size="medium">
-                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
                                 <TableCell><strong>Tên Tôm Giống</strong></TableCell>
@@ -172,7 +172,7 @@ const ShrimpListPage: React.FC = () => {
                                                 color="primary"
                                                 onClick={() => handleViewDetail(shrimp.id)}
                                                 size="small"
-                                                sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}
+                                                sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}
                                             >
                                                 <FontAwesomeIcon icon={faEye} />
                                             </IconButton>

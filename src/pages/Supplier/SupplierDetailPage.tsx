@@ -214,7 +214,7 @@ const SupplierDetailPage: React.FC = () => {
                         </Box>
 
                         {/* Total import amount summary */}
-                        <Box sx={{ mb: 3, p: 2, bgcolor: '#fff3e0', borderRadius: 2 }}>
+                        <Box sx={{ mb: 3, p: 2, borderRadius: 2, border: '1px solid #E5E4E2' }}>
                             <Typography variant="subtitle2" color="text.secondary">Tổng giá trị nhập hàng</Typography>
                             <Typography variant="h5" color="warning.dark" fontWeight="bold">
                                 {formatCurrency(totalImportAmount)}
@@ -223,7 +223,7 @@ const SupplierDetailPage: React.FC = () => {
 
                         <TableContainer sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                             <Table size="small">
-                                <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                                <TableHead>
                                     <TableRow>
                                         <TableCell><strong>Mã đơn</strong></TableCell>
                                         <TableCell><strong>Ngày nhập</strong></TableCell>
@@ -264,7 +264,7 @@ const SupplierDetailPage: React.FC = () => {
                                                         color="primary"
                                                         size="small"
                                                         onClick={() => navigate(`/imports/${imp.importId}`)}
-                                                        sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}
+                                                        sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}
                                                     >
                                                         <FontAwesomeIcon icon={faEye} />
                                                     </IconButton>

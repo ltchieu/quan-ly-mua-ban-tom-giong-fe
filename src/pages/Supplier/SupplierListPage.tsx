@@ -123,7 +123,7 @@ const SupplierListPage: React.FC = () => {
                                 color="error"
                                 onClick={handleClearFilters}
                                 size="small"
-                                sx={{ bgcolor: '#ffebee', '&:hover': { bgcolor: '#ffcdd2' } }}
+                                sx={{ '&:hover': { bgcolor: 'rgba(176, 91, 90, 0.08)' } }}
                             >
                                 <FontAwesomeIcon icon={faFilterCircleXmark} />
                             </IconButton>
@@ -135,7 +135,7 @@ const SupplierListPage: React.FC = () => {
             <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <TableContainer>
                     <Table size="medium" aria-label="supplier table">
-                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
                                 <TableCell><strong>Tên Nhà cung cấp</strong></TableCell>
@@ -169,7 +169,7 @@ const SupplierListPage: React.FC = () => {
                                                 color="primary"
                                                 onClick={() => navigate(`/supplier/${supplier.id}`)}
                                                 size="small"
-                                                sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}
+                                                sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}
                                             >
                                                 <FontAwesomeIcon icon={faEye} />
                                             </IconButton>

@@ -117,7 +117,7 @@ const CustomerListPage: React.FC = () => {
 
                 <TableContainer>
                     <Table size="medium">
-                        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                        <TableHead>
                             <TableRow>
                                 <TableCell><strong>ID</strong></TableCell>
                                 <TableCell><strong>Tên Khách hàng</strong></TableCell>
@@ -151,7 +151,7 @@ const CustomerListPage: React.FC = () => {
                                                 color="primary"
                                                 onClick={() => handleViewDetail(customer.customerId)}
                                                 size="small"
-                                                sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}
+                                                sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}
                                             >
                                                 <FontAwesomeIcon icon={faEye} />
                                             </IconButton>

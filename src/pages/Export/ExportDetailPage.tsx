@@ -377,7 +377,7 @@ const ExportDetailPage: React.FC = () => {
                                 <MenuItem value="Công nợ">Công nợ</MenuItem>
                             </TextField>
 
-                            <Box mt={3} p={2} bgcolor="#fff3e0" borderRadius={2}>
+                            <Box mt={3} p={2} border="1px solid #E5E4E2" borderRadius={2}>
                                 <Typography variant="subtitle2" color="text.secondary">Tổng tiền dự kiến</Typography>
                                 <Typography variant="h5" color="warning.main" fontWeight="bold">
                                     {formatCurrency(calculateEditTotal())}
@@ -443,14 +443,14 @@ const ExportDetailPage: React.FC = () => {
                                 />
 
                                 <IconButton color="warning" onClick={handleAddEditItem}
-                                    sx={{ bgcolor: '#fff3e0', '&:hover': { bgcolor: '#ffe0b2' } }}>
+                                    sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}>
                                     <FontAwesomeIcon icon={faPlus} />
                                 </IconButton>
                             </Box>
 
                             <TableContainer sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                                 <Table size="small">
-                                    <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                                    <TableHead>
                                         <TableRow>
                                             <TableCell><strong>Lô hàng</strong></TableCell>
                                             <TableCell><strong>Loại tôm</strong></TableCell>
@@ -472,7 +472,7 @@ const ExportDetailPage: React.FC = () => {
                                             </TableRow>
                                         ) : (
                                             editDetails.map((item, index) => (
-                                                <TableRow key={index} sx={{ '&:hover': { bgcolor: '#fafafa' } }}>
+                                                <TableRow key={index} hover>
                                                     <TableCell>Lô #{item.batchId}</TableCell>
                                                     <TableCell>
                                                         {item.shrimpName}
@@ -601,7 +601,7 @@ const ExportDetailPage: React.FC = () => {
                         />
                         <Divider />
 
-                        <Box mt={3} p={2} bgcolor="#e3f2fd" borderRadius={2}>
+                        <Box mt={3} p={2} border="1px solid #E5E4E2" borderRadius={2}>
                             <Typography variant="subtitle2" color="text.secondary">Tổng thanh toán</Typography>
                             <Typography variant="h5" color="primary" fontWeight="bold">
                                 {formatCurrency(exportInfo.totalAmount)}
@@ -619,7 +619,7 @@ const ExportDetailPage: React.FC = () => {
 
                         <TableContainer sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                             <Table size="small">
-                                <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                                <TableHead>
                                     <TableRow>
                                         <TableCell><strong>Lô hàng</strong></TableCell>
                                         <TableCell><strong>Loại tôm</strong></TableCell>

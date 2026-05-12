@@ -18,6 +18,8 @@ import SupplierDetailPage from '../pages/Supplier/SupplierDetailPage';
 import ShrimpListPage from '../pages/Shrimp/ShrimpListPage';
 import ShrimpCreatePage from '../pages/Shrimp/ShrimpCreatePage';
 import ShrimpDetailPage from '../pages/Shrimp/ShrimpDetailPage';
+import BatchListPage from '../pages/Batch/BatchListPage';
+import BatchDetailPage from '../pages/Batch/BatchDetailPage';
 
 
 const AppRoutes = () => {
@@ -48,6 +50,8 @@ const AppRoutes = () => {
                         <Route path="/shrimp" element={<ShrimpListPage />} />
                         <Route path="/shrimp/new" element={<ShrimpCreatePage />} />
                         <Route path="/shrimp/:id" element={<ShrimpDetailPage />} />
+                        <Route path="/batch" element={<BatchListPage />} />
+                        <Route path="/batch/:id" element={<BatchDetailPage />} />
                     </Route>
 
                     <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>

@@ -47,35 +47,36 @@ export const Sidebar: React.FC = () => {
                 [`& .MuiDrawer-paper`]: {
                     width: drawerWidth,
                     boxSizing: "border-box",
-                    backgroundColor: "#111827",
-                    color: "#FFFFFF",
-                    borderRight: "none",
+                    bgcolor: "background.default",
+                    color: "text.primary",
+                    borderRight: "1px solid",
+                    borderColor: "divider",
                 },
             }}
         >
             <Box sx={{ p: 3 }}>
                 {/* Phần logo */}
                 <Box sx={{ p: 3 }}>
-
                     <Box
                         sx={{
-                            border: "1px solid #4B5563",
+                            border: "1px solid",
+                            borderColor: "divider",
                             borderRadius: 3,
                             p: 1.5,
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
+                            bgcolor: "background.paper",
                         }}
                     >
                         <Box>
-                            <Typography variant="body2" color="#D1D5DB">
+                            <Typography variant="body2" color="text.secondary">
                                 Workspace
                             </Typography>
                             <Typography variant="subtitle1" fontWeight="bold">
-                                Devias
+                                Quản lý Tôm Giống
                             </Typography>
                         </Box>
-                        {/* <UnfoldMoreIcon sx={{ color: "#9CA3AF" }} /> */}
                     </Box>
                 </Box>
             </Box>
@@ -94,15 +95,15 @@ export const Sidebar: React.FC = () => {
                                 <ListItemButton
                                     sx={{
                                         borderRadius: 2,
-                                        backgroundColor: isActive ? "#635bff" : "transparent",
+                                        backgroundColor: isActive ? "rgba(194, 107, 91, 0.08)" : "transparent",
                                         "&:hover": {
-                                            backgroundColor: "rgba(99, 102, 241, 0.1)",
+                                            backgroundColor: isActive ? "rgba(194, 107, 91, 0.12)" : "rgba(140, 135, 125, 0.08)",
                                         },
                                     }}
                                 >
                                     <ListItemIcon
                                         sx={{
-                                            color: isActive ? "white" : "#9CA3AF",
+                                            color: isActive ? "primary.main" : "text.secondary",
                                             minWidth: "auto",
                                             mr: 2,
                                         }}
@@ -113,8 +114,8 @@ export const Sidebar: React.FC = () => {
                                         primary={item.text}
                                         sx={{
                                             "& .MuiTypography-root": {
-                                                color: isActive ? "#FFFFFF" : "#9CA3AF",
-                                                fontWeight: 500,
+                                                color: isActive ? "primary.main" : "text.primary",
+                                                fontWeight: isActive ? 600 : 500,
                                             },
                                         }}
                                     />

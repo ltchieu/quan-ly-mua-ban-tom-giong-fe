@@ -249,7 +249,7 @@ const ExportCreatePage: React.FC = () => {
                             <MenuItem value="Công nợ">Công nợ</MenuItem>
                         </TextField>
 
-                        <Box mt={3} p={2} bgcolor="#e3f2fd" borderRadius={2}>
+                        <Box mt={3} p={2} border="1px solid #E5E4E2" borderRadius={2}>
                             <Typography variant="subtitle1" color="text.secondary">Tổng tiền dự kiến</Typography>
                             <Typography variant="h4" color="primary" fontWeight="bold">
                                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(calculateTotal())}
@@ -336,14 +336,14 @@ const ExportCreatePage: React.FC = () => {
                                 inputProps={{ min: 0, max: 100, step: 0.1 }}
                             />
 
-                            <IconButton color="primary" onClick={handleAddItem} sx={{ bgcolor: '#e3f2fd', '&:hover': { bgcolor: '#bbdefb' } }}>
+                            <IconButton color="primary" onClick={handleAddItem} sx={{ '&:hover': { bgcolor: 'rgba(194, 107, 91, 0.08)' } }}>
                                 <FontAwesomeIcon icon={faPlus} />
                             </IconButton>
                         </Box>
 
                         <TableContainer sx={{ border: '1px solid #e0e0e0', borderRadius: 1 }}>
                             <Table size="small">
-                                <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+                                <TableHead>
                                     <TableRow>
                                         <TableCell><strong>Lô hàng</strong></TableCell>
                                         <TableCell><strong>Loại tôm</strong></TableCell>
