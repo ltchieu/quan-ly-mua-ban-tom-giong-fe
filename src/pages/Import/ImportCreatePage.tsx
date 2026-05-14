@@ -14,6 +14,8 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlusCircle, faTrash, faSave, faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -40,6 +42,17 @@ const ImportCreatePage: React.FC = () => {
     const [shrimps, setShrimps] = useState<Shrimp[]>([]);
     const [attributes, setAttributes] = useState<Attribute[]>([]);
 
+    // Toast notification state
+    const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'warning' }>({
+        open: false,
+        message: '',
+        severity: 'success',
+    });
+
+    const showToast = (message: string, severity: 'success' | 'error' | 'warning') => {
+        setToast({ open: true, message, severity });
+    };
+
     useEffect(() => {
         const loadInitData = async () => {
             const [supData, shrimpData, attributeData] = await Promise.all([getSuppliersName(), getShrimpsName(), getAttributesName()]);
@@ -54,13 +67,16 @@ const ImportCreatePage: React.FC = () => {
                         setSupplierId(importData.supplierId);
                         setImportDate(new Date(importData.importDate).toISOString().split('T')[0]);
                         // setNote(importData.note || '');
-                        
+
                         const mappedDetails: ImportDetailRequest[] = importData.importDetails.map(d => ({
-                            id: d.id,
+                            importDetailId: d.importDetailId,
+                            importId: Number(id),
                             quantity: d.quantity,
                             price: d.price,
                             shrimpId: d.shrimpId,
-                            attributeId: d.attributeId
+                            attributeId: d.attributeId,
+                            batchId: d.batchId,
+                            batchName: d.batchName
                         }));
                         setDetails(mappedDetails);
                     }
@@ -73,7 +89,7 @@ const ImportCreatePage: React.FC = () => {
     }, []);
 
     const handleAddRow = () => {
-        setDetails([...details, { shrimpId: 0, quantity: 1, price: 0, batchName: '', batchId: undefined }]);
+        setDetails([...details, { shrimpId: 0, quantity: 1, price: 0, batchName: '', batchId: undefined, importId: isEditMode ? Number(id) : undefined }]);
     };
 
     const handleRemoveRow = (index: number) => {
@@ -104,23 +120,24 @@ const ImportCreatePage: React.FC = () => {
 
     const handleSubmit = async () => {
         if (!supplierId) {
-            alert("Vui lòng chọn nhà cung cấp");
+            showToast("Vui lòng chọn nhà cung cấp", 'warning');
             return;
         }
         if (details.length === 0) {
-            alert("Vui lòng thêm ít nhất 1 sản phẩm");
+            showToast("Vui lòng thêm ít nhất 1 sản phẩm", 'warning');
             return;
         }
 
         // Validate details
         for (const item of details) {
             if (!item.shrimpId || !item.quantity || !item.price) {
-                alert("Vui lòng điền đầy đủ thông tin sản phẩm");
+                showToast("Vui lòng điền đầy đủ thông tin sản phẩm", 'warning');
                 return;
             }
         }
 
         const newImport: ImportRequest = {
+            id: isEditMode ? Number(id) : undefined,
             supplierId: Number(supplierId),
             totalAmount: calculateTotal(),
             paymentStatus: "Chưa thanh toán",
@@ -132,15 +149,15 @@ const ImportCreatePage: React.FC = () => {
         try {
             if (isEditMode && id) {
                 await updateImport(Number(id), newImport);
-                alert("Cập nhật phiếu nhập thành công!");
+                showToast("Cập nhật phiếu nhập thành công!", 'success');
             } else {
                 await createImport(newImport);
-                alert("Tạo phiếu nhập thành công!");
+                showToast("Tạo phiếu nhập thành công!", 'success');
             }
-            navigate('/imports');
+            setTimeout(() => navigate('/imports'), 1500);
         } catch (error) {
             console.error(error);
-            alert("Có lỗi xảy ra");
+            showToast("Có lỗi xảy ra khi lưu phiếu nhập", 'error');
         }
     };
 
@@ -318,6 +335,22 @@ const ImportCreatePage: React.FC = () => {
                     </Button>
                 </Box>
             </Paper>
+
+            <Snackbar
+                open={toast.open}
+                autoHideDuration={4000}
+                onClose={() => setToast(prev => ({ ...prev, open: false }))}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Alert
+                    onClose={() => setToast(prev => ({ ...prev, open: false }))}
+                    severity={toast.severity}
+                    variant="filled"
+                    sx={{ width: '100%' }}
+                >
+                    {toast.message}
+                </Alert>
+            </Snackbar>
         </Box>
     );
 };

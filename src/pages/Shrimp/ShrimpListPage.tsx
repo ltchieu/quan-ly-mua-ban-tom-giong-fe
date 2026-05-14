@@ -89,7 +89,7 @@ const ShrimpListPage: React.FC = () => {
                             width: 44,
                             height: 44,
                             borderRadius: 2,
-                            background: 'linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%)',
+                            bgcolor: '#C26B5B',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -155,7 +155,7 @@ const ShrimpListPage: React.FC = () => {
                                         <TableCell>{shrimp.id}</TableCell>
                                         <TableCell sx={{ fontWeight: 'medium' }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <FontAwesomeIcon icon={faFish} style={{ color: '#0ea5e9', fontSize: 14 }} />
+                                                <FontAwesomeIcon icon={faFish} style={{ color: '#C26B5B', fontSize: 14 }} />
                                                 {shrimp.nameShrimp}
                                             </Box>
                                         </TableCell>

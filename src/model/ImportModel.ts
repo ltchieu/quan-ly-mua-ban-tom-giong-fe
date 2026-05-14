@@ -34,7 +34,8 @@ export interface ImportPagination {
     totalPages: number;
 }
 export interface ImportDetailRequest {
-    id?: number;
+    importDetailId?: number;
+    importId?: number;
     quantity: number;
     price: number;
     batchId?: number;
@@ -44,6 +45,7 @@ export interface ImportDetailRequest {
 }
 
 export interface ImportRequest {
+    id?: number;
     totalAmount: number;
     paymentStatus: string;
     note: string;
@@ -53,7 +55,7 @@ export interface ImportRequest {
 }
 
 export interface ImportItemDetail {
-    id: number;
+    importDetailId: number;
     price: number;
     quantity: number;
     batchName?: string;

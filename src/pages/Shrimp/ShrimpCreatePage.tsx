@@ -64,7 +64,7 @@ const ShrimpCreatePage: React.FC = () => {
                         width: 40,
                         height: 40,
                         borderRadius: 2,
-                        background: 'linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%)',
+                        bgcolor: '#C26B5B',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
