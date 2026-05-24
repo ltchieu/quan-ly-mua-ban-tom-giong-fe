@@ -17,7 +17,8 @@ export const getBatches = async (): Promise<Batch[]> => {
 // Start of helper to get available items for a batch`
 export const getStockByBatch = async (batchId: number): Promise<StockItem[]> => {
     try {
-        const response = await axiosPrivate.get(`/imports/available-stock/${batchId}`);
+        const response = await axiosPrivate.get(`/inventories/available-stock/${batchId}`);
+        console.log("getStockByBatch response:", response);
         if (response.data && response.data.code === 1000) {
             return response.data.data;
         }
