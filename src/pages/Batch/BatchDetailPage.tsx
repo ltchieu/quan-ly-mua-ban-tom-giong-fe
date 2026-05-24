@@ -5,6 +5,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
+import { DetailPageSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
@@ -84,11 +85,7 @@ const BatchDetailPage: React.FC = () => {
     }, [id]);
 
     if (loading) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}>
-                <CircularProgress />
-            </Box>
-        );
+        return <DetailPageSkeleton />;
     }
 
     if (!batch) {

@@ -22,6 +22,7 @@ import IconButton from '@mui/material/IconButton';
 import { CustomerApiDto } from '../../model/CustomerModel';
 import { getCustomersPaginated } from '../../service/customerService';
 import useDebounce from '../../hook/useDebounce';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const CustomerListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -128,11 +129,7 @@ const CustomerListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={5} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={5} rows={rowsPerPage} />
                             ) : customers.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>

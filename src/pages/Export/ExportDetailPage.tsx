@@ -22,6 +22,7 @@ import Typography from '@mui/material/Typography';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faSave, faTimes, faTrash } from '@fortawesome/free-solid-svg-icons';
 
+import { DetailPageSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import {
     ExportCreationRequest,
     ExportDetailCreationRequest,
@@ -277,19 +278,7 @@ const ExportDetailPage: React.FC = () => {
 
     // ── render: loading ─────────────────────────────────────────────────
     if (loading) {
-        return (
-            <Box sx={{ p: 3 }}>
-                <Skeleton variant="rectangular" height={48} sx={{ mb: 3, borderRadius: 1 }} />
-                <Grid container spacing={3}>
-                    <Grid size={{ xs: 12, md: 4 }}>
-                        <Skeleton variant="rectangular" height={260} sx={{ borderRadius: 2 }} />
-                    </Grid>
-                    <Grid size={{ xs: 12, md: 8 }}>
-                        <Skeleton variant="rectangular" height={260} sx={{ borderRadius: 2 }} />
-                    </Grid>
-                </Grid>
-            </Box>
-        );
+        return <DetailPageSkeleton />;
     }
 
     // ── render: error ───────────────────────────────────────────────────

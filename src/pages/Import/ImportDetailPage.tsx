@@ -18,6 +18,7 @@ import { faArrowLeft, faPrint } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ImportDetailResponse } from '../../model/ImportModel';
 import { getImportById } from '../../service/importService';
+import { DetailPageSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const ImportDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -49,7 +50,7 @@ const ImportDetailPage: React.FC = () => {
     }, [id]);
 
     if (loading) {
-        return <Box sx={{ p: 3, textAlign: 'center' }}>Đang tải...</Box>;
+        return <DetailPageSkeleton />;
     }
 
     if (error || !importDetail) {

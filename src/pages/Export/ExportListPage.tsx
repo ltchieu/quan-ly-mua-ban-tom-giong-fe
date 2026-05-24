@@ -27,6 +27,7 @@ import { Customer } from '../../model/CustomerModel';
 import { deleteExport, getExports } from '../../service/exportService';
 import { getCustomers } from '../../service/customerService';
 import useDebounce from '../../hook/useDebounce';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const ExportListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -271,11 +272,7 @@ const ExportListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={6} rows={rowsPerPage} />
                             ) : (!exports || exports.length === 0) ? (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'text.secondary' }}>

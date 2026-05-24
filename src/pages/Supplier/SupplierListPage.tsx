@@ -23,6 +23,7 @@ import { faPlus, faEye, faFilterCircleXmark } from '@fortawesome/free-solid-svg-
 import { SupplierApiDto } from '../../model/SupplierModel';
 import { getSuppliersPaginated } from '../../service/supplierService';
 import useDebounce from '../../hook/useDebounce';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const SupplierListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -146,11 +147,7 @@ const SupplierListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={5} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={5} rows={rowsPerPage} />
                             ) : suppliers.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>

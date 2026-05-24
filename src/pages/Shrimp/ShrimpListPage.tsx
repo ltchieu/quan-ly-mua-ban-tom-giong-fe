@@ -23,6 +23,7 @@ import { faPlus, faEye, faFish } from '@fortawesome/free-solid-svg-icons';
 import { ShrimpResponse } from '../../model/ShrimpModel';
 import { getShrimpsList } from '../../service/shrimpService';
 import useDebounce from '../../hook/useDebounce';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const ShrimpListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -138,11 +139,7 @@ const ShrimpListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={4} rows={rowsPerPage} />
                             ) : shrimps.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={4} align="center" sx={{ py: 3, color: 'text.secondary' }}>

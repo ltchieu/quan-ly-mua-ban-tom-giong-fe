@@ -23,6 +23,7 @@ import { faEye, faBan } from '@fortawesome/free-solid-svg-icons';
 import { BatchApiDto } from '../../model/BatchModel';
 import { getBatchListPaginated, cancelBatchStatus } from '../../service/batchService';
 import ConfirmDialog from '../../component/ConfirmDialog';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 const getStatusColor = (status: string) => {
     switch (status) {
@@ -174,11 +175,7 @@ const BatchListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={5} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={5} rows={rowsPerPage} />
                             ) : batches.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={5} align="center" sx={{ py: 3, color: 'text.secondary' }}>

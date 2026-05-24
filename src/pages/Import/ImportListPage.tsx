@@ -25,6 +25,7 @@ import { Import } from '../../model/ImportModel';
 import { SupplierName } from '../../model/SupplierModel';
 import { deleteImport, getImports, getSuppliersName } from '../../service/importService';
 import useDebounce from '../../hook/useDebounce';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import Tooltip from "@mui/material/Tooltip";
 
 const ImportListPage: React.FC = () => {
@@ -284,11 +285,7 @@ const ImportListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={6} rows={rowsPerPage} />
                             ) : (!imports || !Array.isArray(imports) || imports.length === 0) ? (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'text.secondary' }}>

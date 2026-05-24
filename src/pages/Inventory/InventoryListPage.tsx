@@ -24,6 +24,7 @@ import { InventoryListDto } from '../../model/InventoryModel';
 import { getInventoriesPaginated } from '../../service/inventoryService';
 import { Batch } from '../../model/BatchModel';
 import { Shrimp, Attribute } from '../../model/ImportModel';
+import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import { getBatches } from '../../service/batchService';
 import { getShrimpsName, getAttributesName } from '../../service/importService';
 
@@ -236,11 +237,7 @@ const InventoryListPage: React.FC = () => {
                         </TableHead>
                         <TableBody>
                             {loading ? (
-                                <TableRow>
-                                    <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
-                                        <CircularProgress />
-                                    </TableCell>
-                                </TableRow>
+                                <TableSkeleton columns={6} rows={rowsPerPage} />
                             ) : inventories.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center" sx={{ py: 3, color: 'text.secondary' }}>

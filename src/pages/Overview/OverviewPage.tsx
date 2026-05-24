@@ -15,6 +15,7 @@ import TableRow from '@mui/material/TableRow';
 import Chip from '@mui/material/Chip';
 import Alert from '@mui/material/Alert';
 import Snackbar from '@mui/material/Snackbar';
+import { DashboardSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import Tooltip from '@mui/material/Tooltip';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -425,12 +426,7 @@ const OverviewPage: React.FC = () => {
     };
 
     if (loading && !data) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh', flexDirection: 'column', gap: 2 }}>
-                <CircularProgress color="primary" />
-                <Typography variant="body2" color="text.secondary">Đang tải dữ liệu tổng quan...</Typography>
-            </Box>
-        );
+        return <DashboardSkeleton />;
     }
 
     // Safely extract parts

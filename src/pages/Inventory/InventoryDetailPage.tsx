@@ -12,6 +12,7 @@ import {
     CardContent
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { DetailPageSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 import { InventoryDetailDto } from '../../model/InventoryModel';
 import { getInventoryDetail } from '../../service/inventoryService';
@@ -41,11 +42,7 @@ const InventoryDetailPage: React.FC = () => {
     }, [id]);
 
     if (loading) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-                <CircularProgress />
-            </Box>
-        );
+        return <DetailPageSkeleton />;
     }
 
     if (!inventory) {
