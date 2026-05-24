@@ -3,6 +3,7 @@ import Login from '../pages/Login';
 import ProtectedRoute from './ProtectedRoute';
 import PersistLogin from '../component/PersistLogin';
 import Layout from '../component/Layout';
+import OverviewPage from '../pages/Overview/OverviewPage';
 import ImportListPage from '../pages/Import/ImportListPage';
 import ImportCreatePage from '../pages/Import/ImportCreatePage';
 import ImportDetailPage from '../pages/Import/ImportDetailPage';
@@ -35,7 +36,7 @@ const AppRoutes = () => {
                 {/* we want to protect these routes */}
                 <Route element={<PersistLogin />}>
                     <Route element={<ProtectedRoute allowedRoles={["STAFF", "ADMIN"]} />}>
-                        <Route path="/" element={<h1>Home Page</h1>} />
+                        <Route path="/" element={<OverviewPage />} />
                         <Route path="/imports" element={<ImportListPage />} />
                         <Route path="/imports/new" element={<ImportCreatePage />} />
                         <Route path="/imports/:id/edit" element={<ImportCreatePage />} />
