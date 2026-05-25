@@ -302,7 +302,7 @@ const ExportDetailPage: React.FC = () => {
         return (
             <Box sx={{ p: 3 }}>
                 {/* Header edit */}
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+                <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <IconButton onClick={handleCancelEdit}>
                             <FontAwesomeIcon icon={faArrowLeft} />
@@ -337,7 +337,7 @@ const ExportDetailPage: React.FC = () => {
                 <Grid container spacing={3}>
                     {/* Left: thông tin chung */}
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <Paper sx={{ p: 3, borderRadius: 2 }}>
+                        <Paper className="animate-fade-in-up delay-100" sx={{ p: 3, borderRadius: 2 }}>
                             <Typography variant="h6" fontWeight="bold" mb={2} color="text.secondary">
                                 Thông tin chung
                             </Typography>
@@ -377,7 +377,7 @@ const ExportDetailPage: React.FC = () => {
 
                     {/* Right: chi tiết */}
                     <Grid size={{ xs: 12, md: 8 }}>
-                        <Paper sx={{ p: 3, borderRadius: 2 }}>
+                        <Paper className="animate-fade-in-up delay-150" sx={{ p: 3, borderRadius: 2 }}>
                             <Typography variant="h6" fontWeight="bold" mb={2} color="text.secondary">
                                 Chi tiết đơn hàng
                             </Typography>
@@ -543,7 +543,7 @@ const ExportDetailPage: React.FC = () => {
     return (
         <Box sx={{ p: 3 }}>
             {/* Header view */}
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <IconButton onClick={() => navigate('/exports')}>
                         <FontAwesomeIcon icon={faArrowLeft} />
@@ -566,7 +566,7 @@ const ExportDetailPage: React.FC = () => {
             <Grid container spacing={3}>
                 {/* Left: thông tin chung */}
                 <Grid size={{ xs: 12, md: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-100" sx={{ p: 3, borderRadius: 2 }}>
                         <Typography variant="h6" fontWeight="bold" mb={2} color="text.secondary">
                             Thông tin chung
                         </Typography>
@@ -601,7 +601,7 @@ const ExportDetailPage: React.FC = () => {
 
                 {/* Right: chi tiết mặt hàng */}
                 <Grid size={{ xs: 12, md: 8 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-150" sx={{ p: 3, borderRadius: 2 }}>
                         <Typography variant="h6" fontWeight="bold" mb={2} color="text.secondary">
                             Chi tiết mặt hàng ({exportDetails.length} dòng)
                         </Typography>

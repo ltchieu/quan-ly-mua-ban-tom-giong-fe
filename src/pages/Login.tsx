@@ -198,6 +198,7 @@ const Login = () => {
                     component="form"
                     onSubmit={handleSubmit}
                     elevation={6}
+                    className="animate-scale-in"
                     sx={{
                         zIndex: 2,
                         width: "400px",

@@ -163,7 +163,7 @@ const ImportCreatePage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <Button startIcon={<FontAwesomeIcon icon={faArrowLeft} />} onClick={() => navigate('/imports')} sx={{ mr: 2 }}>
                     Quay lại
                 </Button>
@@ -172,7 +172,7 @@ const ImportCreatePage: React.FC = () => {
                 </Typography>
             </Box>
 
-            <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
+            <Paper className="animate-fade-in-up delay-100" elevation={3} sx={{ p: 4, borderRadius: 2 }}>
                 <Grid container spacing={3} mb={4}>
                     <Grid size={{ xs: 12, md: 6 }}>
                         <TextField

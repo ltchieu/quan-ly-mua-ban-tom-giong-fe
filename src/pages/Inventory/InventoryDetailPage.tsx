@@ -58,7 +58,7 @@ const InventoryDetailPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3, maxWidth: 1000, margin: '0 auto' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
                 <Button
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate('/inventories')}
@@ -73,7 +73,7 @@ const InventoryDetailPage: React.FC = () => {
 
             <Grid container spacing={3}>
                 <Grid size={{ xs: 12, md: 6 }}>
-                    <Paper sx={{ p: 3, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-100" sx={{ p: 3, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" mb={2}>Thông tin chung</Typography>
                         <Divider sx={{ mb: 2 }} />
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -100,7 +100,7 @@ const InventoryDetailPage: React.FC = () => {
                 </Grid>
 
                 <Grid size={{ xs: 12, md: 6 }}>
-                    <Paper sx={{ p: 3, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-150" sx={{ p: 3, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" mb={2}>Số lượng (Thống kê)</Typography>
                         <Divider sx={{ mb: 2 }} />
                         <Grid container spacing={2}>
@@ -149,7 +149,7 @@ const InventoryDetailPage: React.FC = () => {
                 </Grid>
 
                 <Grid size={{ xs: 12 }}>
-                    <Paper sx={{ p: 3 }}>
+                    <Paper className="animate-fade-in-up delay-200" sx={{ p: 3 }}>
                         <Typography variant="h6" fontWeight="bold" mb={2}>Thông tin Giá trị</Typography>
                         <Divider sx={{ mb: 2 }} />
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>

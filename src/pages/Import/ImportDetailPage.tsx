@@ -66,7 +66,7 @@ const ImportDetailPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Button startIcon={<FontAwesomeIcon icon={faArrowLeft} />} onClick={() => navigate('/imports')} sx={{ mr: 2 }}>
                         Quay lại
@@ -80,7 +80,7 @@ const ImportDetailPage: React.FC = () => {
                 </Button>
             </Box>
 
-            <Paper elevation={3} sx={{ p: 4, borderRadius: 2, mb: 4 }}>
+            <Paper className="animate-fade-in-up delay-100" elevation={3} sx={{ p: 4, borderRadius: 2, mb: 4 }}>
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12, md: 6 }}>
                         <Typography variant="subtitle2" color="text.secondary">Nhà cung cấp</Typography>
@@ -110,11 +110,11 @@ const ImportDetailPage: React.FC = () => {
                 </Grid>
             </Paper>
 
-            <Typography variant="h6" gutterBottom fontWeight="bold">
+            <Typography className="animate-fade-in-up delay-150" variant="h6" gutterBottom fontWeight="bold">
                 Danh sách sản phẩm nhập
             </Typography>
 
-            <TableContainer component={Paper} variant="outlined">
+            <TableContainer className="animate-fade-in-up delay-200" component={Paper} variant="outlined">
                 <Table>
                     <TableHead>
                         <TableRow>

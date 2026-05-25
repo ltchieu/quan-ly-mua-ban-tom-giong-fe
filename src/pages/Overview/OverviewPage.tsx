@@ -17,6 +17,9 @@ import Alert from '@mui/material/Alert';
 import Snackbar from '@mui/material/Snackbar';
 import { DashboardSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import Tooltip from '@mui/material/Tooltip';
+import { formatCurrency, formatNumber } from '../../utils/format';
+import RevenueChart from '../../component/RevenueChart';
+import StatusDonutChart from '../../component/StatusDonutChart';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faCoins,
@@ -35,20 +38,9 @@ import {
 import { getStatisticsOverview } from '../../service/statisticsService';
 import {
     StatisticsResponse,
-    RevenueByTime,
-    BatchStatusDistribution,
-    LowStockWarning
 } from '../../model/StatisticsModel';
 
 // ── FORMATTING HELPERS ───────────────────────────────────────────────────────
-const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
-};
-
-const formatNumber = (val: number) => {
-    return new Intl.NumberFormat('vi-VN').format(val);
-};
-
 const formatDate = (dateString: string) => {
     if (!dateString) return '—';
     return new Date(dateString).toLocaleDateString('vi-VN', {
@@ -58,328 +50,6 @@ const formatDate = (dateString: string) => {
         hour: '2-digit',
         minute: '2-digit'
     });
-};
-
-// ── CUSTOM SVG REVENUE CHART ────────────────────────────────────────────────
-const RevenueChart: React.FC<{ data: RevenueByTime[] }> = ({ data }) => {
-    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-    const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-
-    if (data.length === 0) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 260 }}>
-                <Typography color="text.secondary">Không có dữ liệu doanh thu</Typography>
-            </Box>
-        );
-    }
-
-    const maxVal = Math.max(...data.map(d => Math.max(d.totalExport, d.totalImport, d.profit))) * 1.15 || 1000000;
-    const Left = 80;
-    const Right = 40;
-    const Top = 40;
-    const Bottom = 40;
-    const ChartWidth = 800 - Left - Right;
-    const ChartHeight = 300 - Top - Bottom;
-    const N = data.length;
-
-    const getX = (index: number) => Left + ChartWidth * ((index + 0.5) / N);
-    const getY = (val: number) => Top + ChartHeight * (1 - Math.max(0, val) / maxVal);
-
-    const barWidth = Math.min(24, (ChartWidth / N) * 0.3);
-    const barGap = 2;
-
-    const points = data.map((d, i) => `${getX(i)},${getY(d.profit)}`);
-    const pathD = points.length > 0 ? `M ${points.join(' L ')}` : '';
-
-    return (
-        <Box sx={{ position: 'relative', width: '100%' }}>
-            <svg width="100%" height="300" viewBox="0 0 800 300" style={{ overflow: 'visible' }}>
-                {/* Y-Axis dashed grid lines & labels */}
-                {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => {
-                    const val = maxVal * ratio;
-                    const y = Top + ChartHeight * (1 - ratio);
-                    return (
-                        <g key={index}>
-                            <line
-                                x1={Left}
-                                y1={y}
-                                x2={800 - Right}
-                                y2={y}
-                                stroke="rgba(140, 135, 125, 0.15)"
-                                strokeDasharray="4 4"
-                            />
-                            <text
-                                x={Left - 10}
-                                y={y + 4}
-                                fill="#8C877D"
-                                fontSize="11"
-                                textAnchor="end"
-                            >
-                                {val >= 1000000000
-                                    ? `${(val / 1000000000).toFixed(1)}Tỷ`
-                                    : val >= 1000000
-                                        ? `${(val / 1000000).toFixed(0)}Tr`
-                                        : formatNumber(val)
-                                }
-                            </text>
-                        </g>
-                    );
-                })}
-
-                {/* X-Axis line */}
-                <line
-                    x1={Left}
-                    y1={Top + ChartHeight}
-                    x2={800 - Right}
-                    y2={Top + ChartHeight}
-                    stroke="rgba(140, 135, 125, 0.3)"
-                    strokeWidth="1"
-                />
-
-                {/* Bars (Export & Import) */}
-                {data.map((d, i) => {
-                    const cx = getX(i);
-                    const exportY = getY(d.totalExport);
-                    const importY = getY(d.totalImport);
-                    const zeroY = Top + ChartHeight;
-
-                    return (
-                        <g key={i}>
-                            {/* Export Bar (Revenue) */}
-                            <rect
-                                x={cx - barWidth - barGap}
-                                y={exportY}
-                                width={barWidth}
-                                height={Math.max(2, zeroY - exportY)}
-                                fill="#6B8E6B"
-                                rx="3"
-                            />
-                            {/* Import Bar (Cost) */}
-                            <rect
-                                x={cx + barGap}
-                                y={importY}
-                                width={barWidth}
-                                height={Math.max(2, zeroY - importY)}
-                                fill="#D4A373"
-                                rx="3"
-                            />
-                            {/* X label */}
-                            <text
-                                x={cx}
-                                y={zeroY + 20}
-                                fill="#8C877D"
-                                fontSize="12"
-                                fontWeight="medium"
-                                textAnchor="middle"
-                            >
-                                {d.period}
-                            </text>
-                        </g>
-                    );
-                })}
-
-                {/* Profit Line */}
-                {pathD && (
-                    <path
-                        d={pathD}
-                        fill="none"
-                        stroke="#C26B5B"
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-                )}
-
-                {/* Profit Dots */}
-                {data.map((d, i) => (
-                    <circle
-                        key={i}
-                        cx={getX(i)}
-                        cy={getY(d.profit)}
-                        r={hoveredIndex === i ? "6" : "4"}
-                        fill="#FFFFFF"
-                        stroke="#C26B5B"
-                        strokeWidth="3.5"
-                        style={{ cursor: 'pointer', transition: 'r 0.15s ease' }}
-                    />
-                ))}
-
-                {/* Vertical Indicator on hover */}
-                {hoveredIndex !== null && (
-                    <line
-                        x1={getX(hoveredIndex)}
-                        y1={Top}
-                        x2={getX(hoveredIndex)}
-                        y2={Top + ChartHeight}
-                        stroke="#8C877D"
-                        strokeDasharray="4 4"
-                        strokeWidth="1.5"
-                    />
-                )}
-
-                {/* Transparent Hover Areas */}
-                {data.map((d, i) => (
-                    <rect
-                        key={i}
-                        x={Left + (ChartWidth / N) * i}
-                        y={Top}
-                        width={ChartWidth / N}
-                        height={ChartHeight}
-                        fill="transparent"
-                        style={{ cursor: 'pointer' }}
-                        onMouseEnter={(e) => {
-                            setHoveredIndex(i);
-                            const containerRect = e.currentTarget.parentElement?.getBoundingClientRect();
-                            if (containerRect) {
-                                setTooltipPos({
-                                    x: getX(i),
-                                    y: getY(Math.max(d.totalExport, d.totalImport)) - 20
-                                });
-                            }
-                        }}
-                        onMouseMove={(e) => {
-                            const containerRect = e.currentTarget.parentElement?.getBoundingClientRect();
-                            if (containerRect) {
-                                setTooltipPos({
-                                    x: e.clientX - containerRect.left,
-                                    y: e.clientY - containerRect.top - 15
-                                });
-                            }
-                        }}
-                        onMouseLeave={() => setHoveredIndex(null)}
-                    />
-                ))}
-            </svg>
-
-            {/* Hover Tooltip */}
-            {hoveredIndex !== null && (
-                <Paper
-                    sx={{
-                        position: 'absolute',
-                        left: tooltipPos.x + 12,
-                        top: tooltipPos.y - 40,
-                        p: 1.5,
-                        borderRadius: 2,
-                        pointerEvents: 'none',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                        zIndex: 10,
-                        minWidth: 200,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper'
-                    }}
-                >
-                    <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" mb={0.5}>
-                        Kỳ báo cáo: {data[hoveredIndex].period}
-                    </Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">Xuất hàng (Doanh thu):</Typography>
-                        <Typography variant="caption" fontWeight="bold" color="success.main">
-                            {formatCurrency(data[hoveredIndex].totalExport)}
-                        </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">Nhập hàng (Chi phí):</Typography>
-                        <Typography variant="caption" fontWeight="bold" color="warning.dark">
-                            {formatCurrency(data[hoveredIndex].totalImport)}
-                        </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5, pt: 0.5, borderTop: '1px solid', borderColor: 'divider' }}>
-                        <Typography variant="caption" fontWeight="bold">Lợi nhuận dự kiến:</Typography>
-                        <Typography variant="caption" fontWeight="bold" color="primary.main">
-                            {formatCurrency(data[hoveredIndex].profit)}
-                        </Typography>
-                    </Box>
-                </Paper>
-            )}
-        </Box>
-    );
-};
-
-// ── CUSTOM SVG BATCH STATUS DONUT CHART ──────────────────────────────────────
-const StatusDonutChart: React.FC<{ data: BatchStatusDistribution[] }> = ({ data }) => {
-    const total = data.reduce((sum, item) => sum + item.total, 0);
-
-    if (total === 0) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
-                <Typography color="text.secondary">Không có dữ liệu lô hàng</Typography>
-            </Box>
-        );
-    }
-
-    const r = 70;
-    const circ = 2 * Math.PI * r; // ~439.8
-    let accumulatedPercent = 0;
-
-    const getColor = (status: string) => {
-        switch (status) {
-            case 'COMPLETED': return '#6B8E6B'; // Success (green)
-            case 'IN_PROGRESS': return '#6D8A96'; // Info (blue)
-            case 'CANCELLED': return '#9E3A3A'; // Error (red)
-            default: return '#8C877D';
-        }
-    };
-
-    const getLabel = (status: string) => {
-        switch (status) {
-            case 'COMPLETED': return 'Đã hoàn thành';
-            case 'IN_PROGRESS': return 'Đang tiến hành';
-            case 'CANCELLED': return 'Đã hủy';
-            default: return status;
-        }
-    };
-
-    return (
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', flexWrap: 'wrap', gap: 3, py: 1 }}>
-            <Box sx={{ position: 'relative', width: 160, height: 160 }}>
-                <svg width="100%" height="100%" viewBox="0 0 200 200">
-                    {data.map((item, index) => {
-                        const percent = item.total / total;
-                        const strokeLength = percent * circ;
-                        const strokeOffset = circ - (accumulatedPercent * circ);
-                        accumulatedPercent += percent;
-
-                        return (
-                            <circle
-                                key={index}
-                                cx="100"
-                                cy="100"
-                                r={r}
-                                fill="transparent"
-                                stroke={getColor(item.status)}
-                                strokeWidth="18"
-                                strokeDasharray={`${strokeLength} ${circ - strokeLength}`}
-                                strokeDashoffset={strokeOffset}
-                                transform="rotate(-90 100 100)"
-                                style={{ transition: 'stroke-dashoffset 0.5s ease-in-out' }}
-                            />
-                        );
-                    })}
-                </svg>
-                <Box sx={{
-                    position: 'absolute',
-                    top: '50%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    textAlign: 'center'
-                }}>
-                    <Typography variant="h5" fontWeight="bold" color="text.primary">{total}</Typography>
-                    <Typography variant="overline" color="text.secondary" sx={{ display: 'block', lineHeight: 1.2 }}>Lô hàng</Typography>
-                </Box>
-            </Box>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                {data.map((item) => (
-                    <Box key={item.status} sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: getColor(item.status) }} />
-                        <Typography variant="body2" color="text.primary">
-                            {getLabel(item.status)}: <strong>{item.total}</strong> ({Math.round((item.total / total) * 100)}%)
-                        </Typography>
-                    </Box>
-                ))}
-            </Box>
-        </Box>
-    );
 };
 
 // ── MAIN COMPONENT ───────────────────────────────────────────────────────────
@@ -442,7 +112,7 @@ const OverviewPage: React.FC = () => {
     return (
         <Box sx={{ p: 3, bgcolor: 'background.default', minHeight: '100vh' }}>
             {/* Header & Filter Row */}
-            <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 2, mb: 4 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 2, mb: 4 }}>
                 <Box>
                     <Typography variant="h4" component="h1" fontWeight="bold" color="primary" sx={{ mb: 0.5 }}>
                         Tổng Quan Hệ Thống
@@ -453,7 +123,7 @@ const OverviewPage: React.FC = () => {
                 </Box>
 
                 {/* Filters Panel */}
-                <Paper sx={{ p: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', width: { xs: '100%', md: 'auto' } }}>
+                <Paper className="animate-scale-in delay-100" sx={{ p: 2, borderRadius: 2, display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', width: { xs: '100%', md: 'auto' } }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <FontAwesomeIcon icon={faFilter} style={{ color: '#8C877D' }} />
                         <Typography variant="body2" fontWeight="bold" color="text.secondary">Bộ lọc:</Typography>
@@ -497,6 +167,7 @@ const OverviewPage: React.FC = () => {
                 {/* 1. Revenue Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Paper
+                        className="animate-scale-in delay-100"
                         sx={{
                             p: 3,
                             borderRadius: 2,
@@ -527,6 +198,7 @@ const OverviewPage: React.FC = () => {
                 {/* 2. Cost Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Paper
+                        className="animate-scale-in delay-150"
                         sx={{
                             p: 3,
                             borderRadius: 2,
@@ -557,6 +229,7 @@ const OverviewPage: React.FC = () => {
                 {/* 3. Profit Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Paper
+                        className="animate-scale-in delay-200"
                         sx={{
                             p: 3,
                             borderRadius: 2,
@@ -587,6 +260,7 @@ const OverviewPage: React.FC = () => {
                 {/* 4. Stock Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Paper
+                        className="animate-scale-in delay-250"
                         sx={{
                             p: 3,
                             borderRadius: 2,
@@ -617,6 +291,7 @@ const OverviewPage: React.FC = () => {
                 {/* 5. Batches Card */}
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Paper
+                        className="animate-scale-in delay-300"
                         sx={{
                             p: 2.5,
                             borderRadius: 2,
@@ -643,6 +318,7 @@ const OverviewPage: React.FC = () => {
                 {/* 6. Customers Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <Paper
+                        className="animate-scale-in delay-350"
                         sx={{
                             p: 2.5,
                             borderRadius: 2,
@@ -666,6 +342,7 @@ const OverviewPage: React.FC = () => {
                 {/* 7. Suppliers Card */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <Paper
+                        className="animate-scale-in delay-400"
                         sx={{
                             p: 2.5,
                             borderRadius: 2,
@@ -691,7 +368,7 @@ const OverviewPage: React.FC = () => {
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 {/* Revenue Graph */}
                 <Grid size={{ xs: 12, lg: 8 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-450" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                             <Typography variant="h6" fontWeight="bold" color="text.primary">
                                 Doanh Thu & Chi Phí Theo Thời Gian
@@ -717,7 +394,7 @@ const OverviewPage: React.FC = () => {
 
                 {/* Payment Status Summary */}
                 <Grid size={{ xs: 12, lg: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <Paper className="animate-fade-in-up delay-450" sx={{ p: 3, borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 3 }}>
                             Trạng Thái Thanh Toán & Công Nợ
                         </Typography>
@@ -833,7 +510,7 @@ const OverviewPage: React.FC = () => {
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 {/* Donut Chart Batch Status */}
                 <Grid size={{ xs: 12, md: 5 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-500" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 2 }}>
                             Tình Trạng Lô Hàng Hiện Tại
                         </Typography>
@@ -843,7 +520,7 @@ const OverviewPage: React.FC = () => {
 
                 {/* Stock Warning Box */}
                 <Grid size={{ xs: 12, md: 7 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <Paper className="animate-fade-in-up delay-500" sx={{ p: 3, borderRadius: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 2 }}>
                             Cảnh Báo Tồn Kho Thấp (Dưới {stockThreshold} kg/con)
                         </Typography>
@@ -905,7 +582,7 @@ const OverviewPage: React.FC = () => {
             <Grid container spacing={3}>
                 {/* Top Products */}
                 <Grid size={{ xs: 12, lg: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-500" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 2 }}>
                             Sản Phẩm Bán Chạy Nhất
                         </Typography>
@@ -955,7 +632,7 @@ const OverviewPage: React.FC = () => {
 
                 {/* Top Customers */}
                 <Grid size={{ xs: 12, lg: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-500" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 2 }}>
                             Khách Hàng Chi Tiêu Nhiều Nhất
                         </Typography>
@@ -997,7 +674,7 @@ const OverviewPage: React.FC = () => {
 
                 {/* Top Suppliers */}
                 <Grid size={{ xs: 12, lg: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, height: '100%' }}>
+                    <Paper className="animate-fade-in-up delay-500" sx={{ p: 3, borderRadius: 2, height: '100%' }}>
                         <Typography variant="h6" fontWeight="bold" color="text.primary" sx={{ mb: 2 }}>
                             Nhà Cung Cấp Hàng Đầu
                         </Typography>

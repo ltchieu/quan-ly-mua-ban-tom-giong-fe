@@ -125,7 +125,7 @@ const CustomerDetailPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
                 <IconButton onClick={() => navigate('/customer')}>
                     <FontAwesomeIcon icon={faArrowLeft} />
                 </IconButton>
@@ -137,7 +137,7 @@ const CustomerDetailPage: React.FC = () => {
             <Grid container spacing={3}>
                 {/* ── Left: Customer Info Form ── */}
                 <Grid size={{ xs: 12, md: 5 }}>
-                    <Paper sx={{ p: 4, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-100" sx={{ p: 4, borderRadius: 2 }}>
                         <Typography variant="h6" fontWeight="bold" mb={3} color="text.secondary">
                             Thông tin liên hệ
                         </Typography>
@@ -201,7 +201,7 @@ const CustomerDetailPage: React.FC = () => {
 
                 {/* ── Right: Export History ── */}
                 <Grid size={{ xs: 12, md: 7 }}>
-                    <Paper sx={{ p: 4, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-150" sx={{ p: 4, borderRadius: 2 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                             <Typography variant="h6" fontWeight="bold" color="text.secondary">
                                 Lịch sử xuất hàng ({exports.length} đơn)

@@ -64,7 +64,7 @@ const SupplierCreatePage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3, maxWidth: 700, margin: '0 auto' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', mb: 3, gap: 2 }}>
                 <IconButton onClick={() => navigate('/supplier')}>
                     <FontAwesomeIcon icon={faArrowLeft} />
                 </IconButton>
@@ -73,7 +73,7 @@ const SupplierCreatePage: React.FC = () => {
                 </Typography>
             </Box>
 
-            <Paper sx={{ p: 4, borderRadius: 2 }}>
+            <Paper className="animate-fade-in-up delay-100" sx={{ p: 4, borderRadius: 2 }}>
                 <Typography variant="h6" fontWeight="bold" mb={3} color="text.secondary">
                     Thông tin liên hệ
                 </Typography>

@@ -99,7 +99,7 @@ const BatchDetailPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Button 
                         variant="outlined" 
@@ -118,7 +118,7 @@ const BatchDetailPage: React.FC = () => {
 
             <Grid container spacing={3}>
                 <Grid size={{ xs: 12, md: 4 }}>
-                    <Card sx={{ height: '100%', borderRadius: 2 }}>
+                    <Card className="animate-fade-in-up delay-100" sx={{ height: '100%', borderRadius: 2 }}>
                         <CardContent>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                                 <FontAwesomeIcon icon={faListAlt} color="#1976d2" size="lg" />
@@ -142,7 +142,7 @@ const BatchDetailPage: React.FC = () => {
                 </Grid>
 
                 <Grid size={{ xs: 12, md: 8 }}>
-                    <Card sx={{ height: '100%', borderRadius: 2 }}>
+                    <Card className="animate-fade-in-up delay-150" sx={{ height: '100%', borderRadius: 2 }}>
                         <CardContent>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                                 <FontAwesomeIcon icon={faChartBar} color="#9c27b0" size="lg" />
@@ -190,7 +190,7 @@ const BatchDetailPage: React.FC = () => {
                 </Grid>
 
                 <Grid size={12}>
-                    <Paper sx={{ p: 3, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-200" sx={{ p: 3, borderRadius: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                             <FontAwesomeIcon icon={faListAlt} color="#00acc1" size="lg" />
                             <Typography variant="h6" fontWeight="bold">Danh sách Tôm Giống</Typography>
@@ -237,7 +237,7 @@ const BatchDetailPage: React.FC = () => {
                 </Grid>
 
                 <Grid size={12}>
-                    <Paper sx={{ p: 3, borderRadius: 2 }}>
+                    <Paper className="animate-fade-in-up delay-250" sx={{ p: 3, borderRadius: 2 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                             <FontAwesomeIcon icon={faFileInvoiceDollar} color="#ff9800" size="lg" />
                             <Typography variant="h6" fontWeight="bold">Danh sách Phiếu Nhập</Typography>

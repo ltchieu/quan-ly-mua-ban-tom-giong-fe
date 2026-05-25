@@ -180,7 +180,7 @@ const ExportListPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Typography variant="h4" component="h1" fontWeight="bold" color="primary">
                     Quản lý Xuất hàng
                 </Typography>
@@ -195,7 +195,7 @@ const ExportListPage: React.FC = () => {
             </Box>
 
             {/* Filter Section */}
-            <Paper sx={{ p: 3, borderRadius: 2, mb: 3 }}>
+            <Paper className="animate-scale-in delay-100" sx={{ p: 3, borderRadius: 2, mb: 3 }}>
                 <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField
                         label="Từ ngày"
@@ -257,7 +257,7 @@ const ExportListPage: React.FC = () => {
                 </Box>
             </Paper>
 
-            <Paper elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+            <Paper className="animate-fade-in-up delay-150" elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <TableContainer>
                     <Table sx={{ minWidth: 650 }} aria-label="export table">
                         <TableHead>
