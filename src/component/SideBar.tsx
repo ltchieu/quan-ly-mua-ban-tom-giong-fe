@@ -9,7 +9,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import { Link, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBook, faChartPie, faFish, faHandshake, faLayerGroup, faTruckMoving, faUsers, faBox } from "@fortawesome/free-solid-svg-icons";
+import { faBook, faChartPie, faFish, faHandshake, faLayerGroup, faTruckMoving, faUsers, faBox, faFileInvoiceDollar } from "@fortawesome/free-solid-svg-icons";
 import useAuth from "../hook/useAuth";
 
 const drawerWidth = 280;
@@ -18,12 +18,14 @@ const navItems = [
     { text: "Overview", icon: <FontAwesomeIcon icon={faChartPie} />, path: "/" },
     { text: "Nhập hàng", icon: <FontAwesomeIcon icon={faBook} />, path: "/imports" },
     { text: "Xuất hàng", icon: <FontAwesomeIcon icon={faTruckMoving} />, path: "/exports" },
+    { text: "Công nợ", icon: <FontAwesomeIcon icon={faFileInvoiceDollar} />, path: "/customer/debts" },
     { text: "Tồn kho", icon: <FontAwesomeIcon icon={faBox} />, path: "/inventories" },
     { text: "Tôm giống", icon: <FontAwesomeIcon icon={faFish} />, path: "/shrimp" },
     { text: "Nhà cung cấp", icon: <FontAwesomeIcon icon={faHandshake} />, path: "/supplier" },
     { text: "Khách hàng", icon: <FontAwesomeIcon icon={faUsers} />, path: "/customer" },
     { text: "Lô hàng", icon: <FontAwesomeIcon icon={faLayerGroup} />, path: "/batch" },
 ];
+
 
 export const Sidebar: React.FC = () => {
     const location = useLocation();

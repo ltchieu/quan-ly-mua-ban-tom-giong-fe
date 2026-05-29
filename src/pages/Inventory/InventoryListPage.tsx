@@ -18,7 +18,7 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Autocomplete from '@mui/material/Autocomplete';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faFilterCircleXmark } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faFilterCircleXmark, faSkull } from '@fortawesome/free-solid-svg-icons';
 
 import { InventoryListDto } from '../../model/InventoryModel';
 import { getInventoriesPaginated } from '../../service/inventoryService';
@@ -27,6 +27,8 @@ import { Shrimp, Attribute } from '../../model/ImportModel';
 import { TableSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 import { getBatches } from '../../service/batchService';
 import { getShrimpsName, getAttributesName } from '../../service/importService';
+import { TankLossDialog } from '../../component/Inventory/TankLossDialog';
+
 
 const InventoryListPage: React.FC = () => {
     const navigate = useNavigate();
@@ -39,6 +41,16 @@ const InventoryListPage: React.FC = () => {
 
     const [startDate, setStartDate] = useState<string>('');
     const [endDate, setEndDate] = useState<string>('');
+
+    // Tank Loss state and handlers
+    const [lossDialogOpen, setLossDialogOpen] = useState<boolean>(false);
+    const [selectedLossInv, setSelectedLossInv] = useState<InventoryListDto | null>(null);
+
+    const handleOpenLossDialog = useCallback((inv: InventoryListDto) => {
+        setSelectedLossInv(inv);
+        setLossDialogOpen(true);
+    }, []);
+
 
     const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
     const [selectedShrimp, setSelectedShrimp] = useState<Shrimp | null>(null);
@@ -106,6 +118,12 @@ const InventoryListPage: React.FC = () => {
     useEffect(() => {
         fetchInventories();
     }, [fetchInventories]);
+
+    const handleLossSuccess = useCallback(() => {
+        setToast({ open: true, message: 'Cập nhật hao hụt bể chứa thành công', severity: 'success' });
+        fetchInventories();
+    }, [fetchInventories]);
+
 
     useEffect(() => {
         setPage(0);
@@ -253,16 +271,28 @@ const InventoryListPage: React.FC = () => {
                                         <TableCell>{inv.attributeName}</TableCell>
                                         <TableCell align="right">{inv.stockQuantity.toLocaleString()}</TableCell>
                                         <TableCell align="center">
-                                            <Tooltip title="Xem chi tiết">
-                                                <IconButton
-                                                    color="info"
-                                                    onClick={() => handleViewDetail(inv.id)}
-                                                    size="small"
-                                                >
-                                                    <FontAwesomeIcon icon={faEye} />
-                                                </IconButton>
-                                            </Tooltip>
+                                            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+                                                <Tooltip title="Xem chi tiết">
+                                                    <IconButton
+                                                        color="info"
+                                                        onClick={() => handleViewDetail(inv.id)}
+                                                        size="small"
+                                                    >
+                                                        <FontAwesomeIcon icon={faEye} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                                <Tooltip title="Báo hao hụt bể">
+                                                    <IconButton
+                                                        color="warning"
+                                                        onClick={() => handleOpenLossDialog(inv)}
+                                                        size="small"
+                                                    >
+                                                        <FontAwesomeIcon icon={faSkull} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box>
                                         </TableCell>
+
                                     </TableRow>
                                 ))
                             )}
@@ -282,6 +312,17 @@ const InventoryListPage: React.FC = () => {
                     labelDisplayedRows={({ from, to, count }) => `${from}-${to} của ${count !== -1 ? count : `hơn ${to}`}`}
                 />
             </Paper>
+
+            <TankLossDialog
+                open={lossDialogOpen}
+                onClose={() => setLossDialogOpen(false)}
+                inventoryId={selectedLossInv?.id || null}
+                batchName={selectedLossInv?.batchName || ''}
+                shrimpName={selectedLossInv?.shrimpName || ''}
+                attributeName={selectedLossInv?.attributeName || ''}
+                currentStock={selectedLossInv?.stockQuantity || 0}
+                onSuccess={handleLossSuccess}
+            />
 
             <Snackbar
                 open={toast.open}

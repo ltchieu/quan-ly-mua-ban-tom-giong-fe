@@ -11,6 +11,7 @@ import ExportListPage from '../pages/Export/ExportListPage';
 import ExportCreatePage from '../pages/Export/ExportCreatePage';
 import ExportDetailPage from '../pages/Export/ExportDetailPage';
 import CustomerListPage from '../pages/Customer/CustomerListPage';
+import CustomerDebtListPage from '../pages/Customer/CustomerDebtListPage';
 import CustomerCreatePage from '../pages/Customer/CustomerCreatePage';
 import CustomerDetailPage from '../pages/Customer/CustomerDetailPage';
 import SupplierListPage from '../pages/Supplier/SupplierListPage';
@@ -45,6 +46,7 @@ const AppRoutes = () => {
                         <Route path="/exports/new" element={<ExportCreatePage />} />
                         <Route path="/exports/:id" element={<ExportDetailPage />} />
                         <Route path="/customer" element={<CustomerListPage />} />
+                        <Route path="/customer/debts" element={<CustomerDebtListPage />} />
                         <Route path="/customer/new" element={<CustomerCreatePage />} />
                         <Route path="/customer/:id" element={<CustomerDetailPage />} />
                         <Route path="/supplier" element={<SupplierListPage />} />

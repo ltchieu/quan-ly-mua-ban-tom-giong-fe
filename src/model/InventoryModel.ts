@@ -15,6 +15,8 @@ export interface InventoryListDto {
     shrimpName: string;
     attributeName: string;
     batchName: string;
+    storedAt?: string;
+    lastCheckedAt?: string;
 }
 
 export interface InventoryPageResponse {
@@ -51,4 +53,12 @@ export interface InventoryDetailDto {
     deadOrLostQuantity: number;
     batch: InventoryBatchDto;
     price: InventoryPriceDto;
+    storedAt?: string;
+    lastCheckedAt?: string;
 }
+
+export interface InventoryLossRequest {
+    lossQuantity: number;
+    reason: string;
+}
+

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,8 +16,10 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
+import Divider from '@mui/material/Divider';
+import CircularProgress from '@mui/material/CircularProgress';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSave, faArrowLeft, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faSave, faArrowLeft, faPlus, faTrash, faDolly, faClock, faFlask, faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 import { ExportCreationRequest, ExportDetailCreationRequest } from '../../model/ExportModel';
 import { Customer } from '../../model/CustomerModel';
@@ -25,6 +27,9 @@ import { Batch, StockItem } from '../../model/BatchModel';
 import { createExport } from '../../service/exportService';
 import { getCustomers } from '../../service/customerService';
 import { getBatches, getStockByBatch } from '../../service/batchService';
+import { getInventoriesPaginated, getInventoryDetail } from '../../service/inventoryService';
+import { InventoryListDto } from '../../model/InventoryModel';
+
 
 // DTO nội bộ cho form — chỉ dùng trong trang tạo mới
 interface ExportDetailFormItem {
@@ -59,6 +64,92 @@ const ExportCreatePage: React.FC = () => {
     const [exportDate, setExportDate] = useState<string>(new Date().toISOString().split('T')[0]);
     const [paymentMethod, setPaymentMethod] = useState<string>('Chuyển khoản');
     const [details, setDetails] = useState<ExportDetailFormItem[]>([]);
+
+    // FIFO Smart Picking states
+    const [fifoList, setFifoList] = useState<InventoryListDto[]>([]);
+    const [fifoLoading, setFifoLoading] = useState<boolean>(true);
+    const [expandedBatches, setExpandedBatches] = useState<Record<string, boolean>>({});
+
+    const toggleBatch = useCallback((batchName: string) => {
+        setExpandedBatches(prev => ({
+            ...prev,
+            [batchName]: !prev[batchName]
+        }));
+    }, []);
+
+    const loadFifoRecommendations = useCallback(async () => {
+        setFifoLoading(true);
+        try {
+            const data = await getInventoriesPaginated({ page: 0, size: 100 });
+            if (data && data.inventories) {
+                // Filter items with positive stock
+                const activeItems = data.inventories.filter(inv => inv.stockQuantity > 0);
+
+                // Sort by storedAt ascending (oldest first - FIFO)
+                activeItems.sort((a, b) => {
+                    const timeA = a.storedAt ? new Date(a.storedAt).getTime() : 0;
+                    const timeB = b.storedAt ? new Date(b.storedAt).getTime() : 0;
+                    return timeA - timeB;
+                });
+
+                setFifoList(activeItems);
+            }
+        } catch (error) {
+            console.error('Failed to load FIFO recommendations', error);
+        } finally {
+            setFifoLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadFifoRecommendations();
+    }, [loadFifoRecommendations]);
+
+    const handleSelectFifoItem = useCallback(async (invId: number) => {
+        setLoading(true);
+        try {
+            const detail = await getInventoryDetail(invId);
+            if (detail) {
+                // Set the batch ID
+                setSelectedBatchId(detail.batch.id);
+                // Set the stock/import detail ID
+                setSelectedStockId(detail.id);
+                // Prefill the price with the import price as a suggestion
+                setPrice(detail.price?.importPrice || '');
+                // Reset quantity and focus input
+                setQuantity('');
+                setToast({
+                    open: true,
+                    message: `Đã chọn bốc lô ${detail.batch.batchName} (${detail.shrimpName}). Vui lòng nhập số lượng và giá bán.`,
+                    severity: 'success'
+                });
+                // Focus quantity input
+                setTimeout(() => {
+                    const qtyInput = document.getElementById('export-quantity-input');
+                    if (qtyInput) {
+                        (qtyInput as HTMLInputElement).focus();
+                    }
+                }, 100);
+            } else {
+                setToast({ open: true, message: 'Không thể tải chi tiết lô hàng này', severity: 'error' });
+            }
+        } catch (error) {
+            console.error('handleSelectFifoItem error:', error);
+            setToast({ open: true, message: 'Lỗi khi tải thông tin lô hàng', severity: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+
+
+    const getRemainingQuantity = useCallback((invId: number, stockQty: number) => {
+        const addedItem = details.find(d => d.importDetailId === invId);
+        return Math.max(0, stockQty - (addedItem?.quantity || 0));
+    }, [details]);
+
+
+
 
     // Item entry state
     const [selectedBatchId, setSelectedBatchId] = useState<number | ''>('');
@@ -153,7 +244,7 @@ const ExportCreatePage: React.FC = () => {
 
     const calculateTotal = useCallback(() =>
         details.reduce((sum, item) => sum + item.quantity * item.price, 0),
-    [details]);
+        [details]);
 
     const handleSubmit = useCallback(async () => {
         if (!customerId || details.length === 0) {
@@ -191,6 +282,39 @@ const ExportCreatePage: React.FC = () => {
             setLoading(false);
         }
     }, [customerId, paymentMethod, details, calculateTotal, navigate]);
+
+    const batchGroups = useMemo(() => {
+        const activeFifoList = fifoList.filter(inv => getRemainingQuantity(inv.id, inv.stockQuantity) > 0);
+
+        interface BatchGroup {
+            batchName: string;
+            items: InventoryListDto[];
+            totalRemaining: number;
+            oldestStoredAt?: string;
+        }
+
+        const groups: BatchGroup[] = [];
+        activeFifoList.forEach(item => {
+            let group = groups.find(g => g.batchName === item.batchName);
+            const itemRemaining = getRemainingQuantity(item.id, item.stockQuantity);
+            if (!group) {
+                group = {
+                    batchName: item.batchName,
+                    items: [],
+                    totalRemaining: 0,
+                    oldestStoredAt: item.storedAt
+                };
+                groups.push(group);
+            }
+            group.items.push(item);
+            group.totalRemaining += itemRemaining;
+
+            if (item.storedAt && (!group.oldestStoredAt || new Date(item.storedAt) < new Date(group.oldestStoredAt))) {
+                group.oldestStoredAt = item.storedAt;
+            }
+        });
+        return groups;
+    }, [fifoList, getRemainingQuantity]);
 
     return (
         <Box sx={{ p: 3 }}>
@@ -271,6 +395,7 @@ const ExportCreatePage: React.FC = () => {
                     </Paper>
                 </Grid>
 
+
                 {/* ── Right panel ── */}
                 <Grid size={{ xs: 12, md: 8 }}>
                     <Paper className="animate-fade-in-up delay-150" sx={{ p: 3, borderRadius: 2 }}>
@@ -309,6 +434,7 @@ const ExportCreatePage: React.FC = () => {
                             </TextField>
 
                             <TextField
+                                id="export-quantity-input"
                                 label="Số lượng"
                                 type="number"
                                 value={quantity}
@@ -316,6 +442,7 @@ const ExportCreatePage: React.FC = () => {
                                 sx={{ width: 120 }}
                                 size="small"
                             />
+
 
                             <TextField
                                 label="Giá bán"
@@ -368,7 +495,7 @@ const ExportCreatePage: React.FC = () => {
                                             <TableRow key={index}>
                                                 <TableCell>Lô #{item.batchId}</TableCell>
                                                 <TableCell>
-                                                    {item.shrimpName} 
+                                                    {item.shrimpName}
                                                     <Typography component="span" variant="caption" color="text.secondary" ml={0.5}>
                                                         ({item.attributeName})
                                                     </Typography>
@@ -416,6 +543,181 @@ const ExportCreatePage: React.FC = () => {
                                 </TableBody>
                             </Table>
                         </TableContainer>
+
+                        {/* Bốc Hàng FIFO */}
+                        <Box sx={{ mt: 4 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 1.5 }}>
+                                <FontAwesomeIcon icon={faDolly} style={{ color: '#C26B5B' }} />
+                                <Typography variant="h6" fontWeight="bold">
+                                    Bốc Hàng
+                                </Typography>
+                            </Box>
+                            <Divider sx={{ mb: 2 }} />
+                            {fifoLoading ? (
+                                <Box display="flex" justifyContent="center" py={3}>
+                                    <CircularProgress size={24} />
+                                </Box>
+                            ) : batchGroups.length === 0 ? (
+                                <Typography color="text.secondary" variant="body2" align="center" py={2}>
+                                    Không có lô hàng tồn kho khả dụng.
+                                </Typography>
+                            ) : (
+                                <Box sx={{ maxHeight: 380, overflowY: 'auto', pr: 0.5 }}>
+                                    <Grid container spacing={2}>
+                                        {batchGroups.map((group) => {
+                                            const isMultiItem = group.items.length > 1;
+                                            const isExpanded = !!expandedBatches[group.batchName];
+
+                                            return (
+                                                <Grid key={group.batchName} size={{ xs: 12 }}>
+                                                    <Box
+                                                        sx={{
+                                                            p: 2,
+                                                            borderRadius: 2,
+                                                            border: '1px solid',
+                                                            borderColor: 'divider',
+                                                            bgcolor: 'background.default',
+                                                            display: 'flex',
+                                                            flexDirection: 'column',
+                                                            justifyContent: 'space-between',
+                                                            transition: 'all 0.2s',
+                                                            height: '100%',
+                                                            '&:hover': {
+                                                                borderColor: 'primary.main',
+                                                                boxShadow: '0 4px 12px rgba(194, 107, 91, 0.08)',
+                                                            }
+                                                        }}
+                                                    >
+                                                        {/* Batch Header */}
+                                                        <Box display="flex" justifyContent="space-between" alignItems="start">
+                                                            <Box>
+                                                                <Typography variant="subtitle2" fontWeight="bold" sx={{ color: 'text.primary', fontSize: '0.95rem' }}>
+                                                                    {group.batchName}
+                                                                </Typography>
+                                                                {group.oldestStoredAt && (
+                                                                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                                                                        Lưu kho từ: {new Date(group.oldestStoredAt).toLocaleString('vi-VN')}
+                                                                    </Typography>
+                                                                )}
+                                                                {isMultiItem && (
+                                                                    <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, display: 'block', mt: 0.5 }}>
+                                                                        Nhập {group.items.length} loại tôm
+                                                                    </Typography>
+                                                                )}
+                                                            </Box>
+
+                                                            {/* Toggle button or direct Selection */}
+                                                            {!isMultiItem ? (
+                                                                <Button
+                                                                    variant="contained"
+                                                                    size="small"
+                                                                    color="primary"
+                                                                    onClick={() => handleSelectFifoItem(group.items[0].id)}
+                                                                    sx={{
+                                                                        py: 0.5,
+                                                                        px: 1.5,
+                                                                        minWidth: 'auto',
+                                                                        fontSize: '0.75rem',
+                                                                        borderRadius: 1.5,
+                                                                        textTransform: 'none',
+                                                                        fontWeight: 'bold',
+                                                                        boxShadow: 'none',
+                                                                        '&:hover': {
+                                                                            boxShadow: '0 2px 6px rgba(194, 107, 91, 0.3)'
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    Chọn bốc
+                                                                </Button>
+                                                            ) : (
+                                                                <IconButton
+                                                                    size="small"
+                                                                    onClick={() => toggleBatch(group.batchName)}
+                                                                    sx={{
+                                                                        color: 'primary.main',
+                                                                        bgcolor: 'action.hover',
+                                                                        '&:hover': { bgcolor: 'action.selected' }
+                                                                    }}
+                                                                >
+                                                                    <FontAwesomeIcon icon={isExpanded ? faChevronDown : faChevronRight} />
+                                                                </IconButton>
+                                                            )}
+                                                        </Box>
+
+                                                        {/* Remaining Stock info */}
+                                                        <Box display="flex" justifyContent="space-between" alignItems="center" mt={2}>
+                                                            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                                                                {isMultiItem ? 'Tổng tồn: ' : 'Tồn: '}
+                                                                <span style={{ color: '#C26B5B' }}>{group.totalRemaining.toLocaleString()}</span> con
+                                                            </Typography>
+
+                                                            {!isMultiItem && (
+                                                                <Typography variant="caption" color="text.secondary">
+                                                                    {group.items[0].shrimpName} - {group.items[0].attributeName}
+                                                                </Typography>
+                                                            )}
+                                                        </Box>
+
+                                                        {/* Sub-items (Shrimp types) when expanded */}
+                                                        {isMultiItem && isExpanded && (
+                                                            <Box sx={{ mt: 2, pt: 2, borderTop: '1px dashed', borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                                                {group.items.map((item) => {
+                                                                    const itemRemaining = getRemainingQuantity(item.id, item.stockQuantity);
+                                                                    return (
+                                                                        <Box
+                                                                            key={item.id}
+                                                                            display="flex"
+                                                                            justifyContent="space-between"
+                                                                            alignItems="center"
+                                                                            sx={{
+                                                                                p: 1,
+                                                                                borderRadius: 1,
+                                                                                bgcolor: 'action.hover',
+                                                                                border: '1px solid transparent',
+                                                                                '&:hover': {
+                                                                                    borderColor: 'divider',
+                                                                                    bgcolor: 'action.selected'
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            <Box>
+                                                                                <Typography variant="body2" fontWeight="medium" sx={{ fontSize: '0.8rem' }}>
+                                                                                    {item.shrimpName}
+                                                                                </Typography>
+                                                                                <Typography variant="caption" color="text.secondary">
+                                                                                    {item.attributeName} | Tồn: <span style={{ color: '#C26B5B', fontWeight: 600 }}>{itemRemaining.toLocaleString()}</span>
+                                                                                </Typography>
+                                                                            </Box>
+                                                                            <Button
+                                                                                variant="outlined"
+                                                                                size="small"
+                                                                                color="primary"
+                                                                                onClick={() => handleSelectFifoItem(item.id)}
+                                                                                sx={{
+                                                                                    py: 0.25,
+                                                                                    px: 1,
+                                                                                    minWidth: 'auto',
+                                                                                    fontSize: '0.7rem',
+                                                                                    borderRadius: 1,
+                                                                                    textTransform: 'none',
+                                                                                    fontWeight: 'bold',
+                                                                                }}
+                                                                            >
+                                                                                Chọn bốc
+                                                                            </Button>
+                                                                        </Box>
+                                                                    );
+                                                                })}
+                                                            </Box>
+                                                        )}
+                                                    </Box>
+                                                </Grid>
+                                            );
+                                        })}
+                                    </Grid>
+                                </Box>
+                            )}
+                        </Box>
                     </Paper>
                 </Grid>
             </Grid>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     Box,
@@ -9,13 +9,17 @@ import {
     Button,
     Divider,
     Card,
-    CardContent
+    CardContent,
+    Snackbar,
+    Alert
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { DetailPageSkeleton } from '../../component/Skeleton/SkeletonLoaders';
 
 import { InventoryDetailDto } from '../../model/InventoryModel';
 import { getInventoryDetail } from '../../service/inventoryService';
+import { TankLossDialog } from '../../component/Inventory/TankLossDialog';
+
 
 const InventoryDetailPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -23,23 +27,35 @@ const InventoryDetailPage: React.FC = () => {
 
     const [inventory, setInventory] = useState<InventoryDetailDto | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
+    const [lossDialogOpen, setLossDialogOpen] = useState<boolean>(false);
+    const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+        open: false,
+        message: '',
+        severity: 'success',
+    });
+
+    const fetchDetail = useCallback(async () => {
+        if (!id) return;
+        setLoading(true);
+        try {
+            const data = await getInventoryDetail(Number(id));
+            setInventory(data);
+        } catch (error) {
+            console.error("Lỗi khi tải chi tiết tồn kho:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [id]);
 
     useEffect(() => {
-        const fetchDetail = async () => {
-            if (!id) return;
-            setLoading(true);
-            try {
-                const data = await getInventoryDetail(Number(id));
-                setInventory(data);
-            } catch (error) {
-                console.error("Lỗi khi tải chi tiết tồn kho:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchDetail();
-    }, [id]);
+    }, [fetchDetail]);
+
+    const handleLossSuccess = useCallback(() => {
+        setToast({ open: true, message: 'Cập nhật hao hụt bể chứa thành công', severity: 'success' });
+        fetchDetail();
+    }, [fetchDetail]);
+
 
     if (loading) {
         return <DetailPageSkeleton />;
@@ -58,18 +74,29 @@ const InventoryDetailPage: React.FC = () => {
 
     return (
         <Box sx={{ p: 3, maxWidth: 1000, margin: '0 auto' }}>
-            <Box className="animate-fade-in-down" sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+            <Box className="animate-fade-in-down" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Button
+                        startIcon={<ArrowBackIcon />}
+                        onClick={() => navigate('/inventories')}
+                        sx={{ color: 'text.secondary', mr: 2 }}
+                    >
+                        Danh sách
+                    </Button>
+                    <Typography variant="h4" fontWeight="bold" color="primary">
+                        Chi tiết Tồn Kho #{inventory.id}
+                    </Typography>
+                </Box>
                 <Button
-                    startIcon={<ArrowBackIcon />}
-                    onClick={() => navigate('/inventories')}
-                    sx={{ color: 'text.secondary', mr: 2 }}
+                    variant="contained"
+                    color="warning"
+                    onClick={() => setLossDialogOpen(true)}
+                    sx={{ fontWeight: 'bold' }}
                 >
-                    Danh sách
+                    Báo hao hụt bể ⚡
                 </Button>
-                <Typography variant="h4" fontWeight="bold" color="primary">
-                    Chi tiết Tồn Kho #{inventory.id}
-                </Typography>
             </Box>
+
 
             <Grid container spacing={3}>
                 <Grid size={{ xs: 12, md: 6 }}>
@@ -169,8 +196,31 @@ const InventoryDetailPage: React.FC = () => {
                     </Paper>
                 </Grid>
             </Grid>
+
+            <TankLossDialog
+                open={lossDialogOpen}
+                onClose={() => setLossDialogOpen(false)}
+                inventoryId={inventory.id}
+                batchName={inventory.batch?.batchName || ''}
+                shrimpName={inventory.shrimpName || ''}
+                attributeName={inventory.attributeName || ''}
+                currentStock={inventory.stockQuantity || 0}
+                onSuccess={handleLossSuccess}
+            />
+
+            <Snackbar
+                open={toast.open}
+                autoHideDuration={4000}
+                onClose={() => setToast(prev => ({ ...prev, open: false }))}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Alert severity={toast.severity} sx={{ width: '100%' }}>
+                    {toast.message}
+                </Alert>
+            </Snackbar>
         </Box>
     );
 };
+
 
 export default InventoryDetailPage;

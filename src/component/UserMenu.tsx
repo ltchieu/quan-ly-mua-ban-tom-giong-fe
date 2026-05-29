@@ -6,16 +6,18 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Divider from "@mui/material/Divider";
-import Typography from "@mui/material/Typography";
-import { Logout, Person } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import useLogout from "../hook/useLogout";
+import { useThemeContext } from "../context/ThemeContext";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser, faSignOutAlt, faSun, faMoon } from "@fortawesome/free-solid-svg-icons";
 
 const UserMenu: React.FC = () => {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const navigate = useNavigate();
     const logout = useLogout();
+    const { mode, toggleColorMode } = useThemeContext();
 
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -42,7 +44,7 @@ const UserMenu: React.FC = () => {
                     aria-expanded={open ? "true" : undefined}
                 >
                     <Avatar sx={{ width: 40, height: 40, bgcolor: "primary.main" }}>
-                        <Person />
+                        <FontAwesomeIcon icon={faUser} />
                     </Avatar>
                 </IconButton>
             </Box>
@@ -81,9 +83,22 @@ const UserMenu: React.FC = () => {
                 transformOrigin={{ horizontal: "right", vertical: "top" }}
                 anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
             >
+                {/* Theme toggle menu item */}
+                <MenuItem onClick={(e) => {
+                    e.stopPropagation(); // Keep menu open to let user see mode change, or toggle closes.
+                    toggleColorMode();
+                }}>
+                    <ListItemIcon>
+                        <FontAwesomeIcon icon={mode === 'dark' ? faSun : faMoon} />
+                    </ListItemIcon>
+                    {mode === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'}
+                </MenuItem>
+
+                <Divider sx={{ my: 1 }} />
+
                 <MenuItem onClick={handleLogout}>
                     <ListItemIcon>
-                        <Logout fontSize="small" />
+                        <FontAwesomeIcon icon={faSignOutAlt} />
                     </ListItemIcon>
                     Đăng xuất
                 </MenuItem>

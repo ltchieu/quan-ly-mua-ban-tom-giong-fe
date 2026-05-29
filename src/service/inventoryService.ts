@@ -36,3 +36,20 @@ export const getInventoryDetail = async (id: number): Promise<InventoryDetailDto
         throw err;
     }
 };
+
+export const updateInventoryLoss = async (
+    id: number,
+    request: { lossQuantity: number; reason: string }
+): Promise<InventoryDetailDto | null> => {
+    try {
+        const response = await axiosPrivate.post(`/inventories/${id}/loss`, request);
+        if (response.data && (response.data.code === 200 || response.data.code === 1000)) {
+            return response.data.data;
+        }
+        return null;
+    } catch (err: any) {
+        console.error("updateInventoryLoss error:", err);
+        throw err;
+    }
+};
+
