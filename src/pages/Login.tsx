@@ -67,6 +67,25 @@ const Login = () => {
         textAlign: "left",
     };
 
+    const textFieldSx = {
+        "& .MuiInputBase-input": {
+            color: "black",
+        },
+        "& .MuiInputBase-input:-webkit-autofill": {
+            WebkitTextFillColor: "black",
+        },
+        "& .MuiInputBase-input::placeholder": {
+            color: "rgba(0, 0, 0, 0.45)",
+            opacity: 1,
+        },
+        "& .MuiOutlinedInput-notchedOutline": {
+            borderColor: "rgba(0, 0, 0, 0.23)",
+        },
+        "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: "rgba(0, 0, 0, 0.87)",
+        },
+    };
+
     const [loginValue, setLoginValue] = useState<LoginRequest>({
         identifier: "",
         password: "",
@@ -227,6 +246,7 @@ const Login = () => {
                             type="text"
                             fullWidth
                             onChange={handleChange}
+                            sx={textFieldSx}
                         />
                     </Box>
 
@@ -264,7 +284,7 @@ const Login = () => {
                             type={isHidePassword ? "password" : "text"}
                             name="password"
                             fullWidth
-                            sx={{ mb: "5px" }}
+                            sx={{ mb: "5px", ...textFieldSx }}
                         />
                         <Box
                             component="a"
